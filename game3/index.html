@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>黑箱實驗室</title>
+<style>
+:root{--bg:#e9edf3;--fg:#101521;--off:#cfd6e2;--on:#101521;--acc:#d6246e;--card:#f7f9fc;--mut:#5d6678;--gn:#2eb872;--yl:#f2b705;--rd:#e5484d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a0e1a;--fg:#e6ecff;--off:#171d2e;--on:#e6ecff;--acc:#ff4fa3;--card:#10162a;--mut:#8791ab}}
+:root[data-theme=dark]{--bg:#0a0e1a;--fg:#e6ecff;--off:#171d2e;--on:#e6ecff;--acc:#ff4fa3;--card:#10162a;--mut:#8791ab}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:480px;margin:0 auto;padding:14px 16px 40px}
+nav{display:flex;align-items:center;justify-content:space-between}
+nav button{width:44px;padding:0;font-size:22px}
+#lv,.xv{font-weight:700;text-align:center}
+small{color:var(--mut);font-weight:400}
+#lv small,.xv small{display:block}
+#tip{margin:8px 0 14px;color:var(--mut);font-size:14px;min-height:44px}
+#lab,.xl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.gw{text-align:center}
+.gw small{display:block;margin-bottom:4px}
+.ctr{display:flex;flex-direction:column;align-items:center;gap:8px}
+.g{position:relative;overflow:hidden;display:grid;grid-template-columns:repeat(var(--n,5),1fr);grid-template-rows:repeat(var(--n,5),1fr);gap:calc(20px/var(--n,5));padding:5px;border:3px solid transparent;border-radius:12px;width:min(36vw,168px);aspect-ratio:1/1;touch-action:none;user-select:none;-webkit-user-select:none}
+.g i{position:relative;min-width:0;min-height:0;border-radius:6px;background:var(--off)}
+.g i.on{background:var(--on)}
+.o i.on{background:var(--acc)}
+.o i.pop{animation:pop .32s both;animation-delay:calc(var(--i)*16ms)}
+.g.gn{border-color:var(--gn)}
+.g.yl{border-color:var(--yl)}
+.g.rd{border-color:var(--rd)}
+.mc,.pl{width:34px;border:2px solid var(--acc);border-radius:10px;display:grid;place-items:center;color:var(--acc);user-select:none;-webkit-user-select:none}
+.mc{height:60px;font-weight:800;font-size:15px}
+.pl{height:44px;min-height:44px;border-style:dashed;font-size:26px;padding:0;background:none}
+.mc.run{animation:sp .5s}
+@keyframes sp{50%{transform:scale(1.15) rotate(6deg);background:var(--acc);color:var(--bg)}}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+#bud{text-align:center;margin:14px 0 10px;letter-spacing:3px;color:var(--acc);min-height:24px}
+#bar,.xb{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--off);border-radius:10px;padding:10px 14px;min-height:44px}
+button.p{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}
+button:disabled{opacity:.35}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#res,.xr{text-align:center;min-height:26px;margin:14px 0}
+.sd{margin-top:8px}
+.ok{color:var(--acc)}
+h4{margin:22px 0 8px;font-size:14px}
+.p2{display:inline-flex;align-items:center;gap:6px;padding:7px 8px;margin:0 6px 6px 0;border:2px solid var(--off);border-radius:10px;background:var(--card);cursor:pointer}
+.p2.x{border-color:var(--acc)}
+.p2.gn{border-color:var(--gn)}
+.p2.sv::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.p2 b{color:var(--mut);font-weight:400}
+.m{display:inline-grid;grid-template-columns:repeat(var(--n,5),var(--cs,9px));gap:1.5px}
+.m i{width:var(--cs,9px);height:var(--cs,9px);border-radius:2px;background:var(--off)}
+.m i.on{background:var(--on)}
+.m:last-child i.on{background:var(--acc)}
+[hidden]{display:none!important}
+.scr{animation:fin .35s ease both}
+@keyframes fin{from{opacity:0;transform:translateY(10px)}}
+body{background:radial-gradient(120% 55% at 50% -8%,color-mix(in srgb,var(--acc) 15%,transparent),transparent 70%) no-repeat,var(--bg)}
+.tt{font-weight:700;text-align:center}
+#home{text-align:center;padding-top:26px}
+.box{position:relative;width:min(54vw,210px);aspect-ratio:1;margin:6px auto 22px;padding:18px;border-radius:30px;background:var(--card);border:1px solid var(--off);box-shadow:0 26px 50px -26px color-mix(in srgb,var(--acc) 60%,transparent);animation:fl 6s ease-in-out infinite}
+.box::after{content:'?';position:absolute;right:-8px;top:-8px;width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--bg);display:grid;place-items:center;font-weight:800}
+@keyframes fl{50%{transform:translateY(-6px)}}
+.nx{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15;animation:nxp 1.8s ease-in-out infinite}.nx small{font-size:11px;opacity:.85;font-weight:500}.nx .ar2{display:inline-block;animation:nxa 1.1s ease-in-out infinite}
+@keyframes nxp{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 35%,transparent)}}@keyframes nxa{50%{transform:translateX(4px)}}
+.nomo .nx,.nomo .nx .ar2{animation:none}
+#tut{position:fixed;inset:0;z-index:200;pointer-events:none}
+#tut .tsp{position:fixed;border-radius:14px;box-shadow:0 0 0 100vmax rgba(8,12,22,.62),0 0 0 3px var(--acc);transition:all .25s}
+#tut .tbb{position:fixed;left:50%;transform:translateX(-50%);width:min(90vw,340px);padding:14px 16px;border-radius:18px;background:var(--card);border:1px solid var(--off);box-shadow:0 20px 50px -18px rgba(0,0,0,.7);pointer-events:auto;font-size:14px;line-height:1.55}
+#tut .tbb b{font-size:16px}#tut .tbb p{margin:6px 0 10px}#tut .tn{font-size:11px;color:var(--mut);float:right}
+#tut .tr{display:flex;align-items:center;gap:10px;justify-content:space-between}#tut .tw{color:var(--mut);font-size:12px}
+#tut .tk{background:none;border:0;color:var(--mut);font-size:12px;text-decoration:underline;padding:4px;min-height:0}
+#tut .tbb{padding-right:50px}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translate(-50%,-12px);padding:10px 16px;border-radius:16px;background:var(--acc);color:#fff;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:210}#toast.on{opacity:1;transform:translate(-50%,0)}
+.fl2{background:var(--acc);color:#fff;border-radius:8px;padding:0 6px}
+#tut .cap{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 52px);transform:translateX(-50%);max-width:min(86vw,340px);padding:8px 14px;border-radius:14px;background:var(--card);border:1px solid var(--off);font-size:14px;font-weight:700;text-align:center;box-shadow:0 8px 22px -10px rgba(0,0,0,.6)}
+#tut .cap:empty{display:none}
+#tut .sc{position:fixed;left:50%;transform:translateX(-50%);padding:8px 16px;border-radius:20px;background:var(--acc);color:#fff;font-weight:800;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.4);animation:scb 1s ease-in-out infinite}
+@keyframes scb{50%{transform:translate(-50%,6px)}}
+#tut .tx2{position:absolute;top:10px;right:10px;width:32px;height:32px;min-height:0;border-radius:50%;border:0;background:var(--off);color:var(--fg);font-size:16px;line-height:1;padding:0;pointer-events:auto}
+#tut .fg{position:fixed;left:0;top:0;font-size:44px;line-height:1;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));opacity:0}
+#tut .rp{position:fixed;left:0;top:0;width:36px;height:36px;border-radius:50%;border:3px solid var(--acc);pointer-events:none;opacity:0}
+#tut .trl{position:fixed;left:0;top:0;height:10px;border-radius:5px;background:var(--acc);transform-origin:0 50%;opacity:0;pointer-events:none}
+#tut .tk2{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;pointer-events:auto;padding:6px 12px;min-height:0;border-radius:14px;font-size:12px;background:var(--card);color:var(--mut);border:1px solid var(--off)}
+.hg{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;height:100%}
+.hg i{border-radius:8px;background:var(--off);transition:background .5s calc(var(--i)*45ms),transform .5s calc(var(--i)*45ms)}
+.hg i.on{background:var(--acc);transform:scale(.92)}
+h1{font-size:34px;letter-spacing:.1em;margin:0}
+.sub{color:var(--mut);margin:6px 0 24px}
+.menu{display:grid;gap:12px;text-align:left}
+.big{min-height:60px;font-size:18px;border-radius:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:100px;padding:14px;border-radius:16px;text-align:left}
+.card svg{width:26px;height:26px;margin-bottom:8px}
+.card b{font-size:16px}
+.card svg,.foot svg{fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.foot{display:flex;justify-content:center;gap:10px}
+.foot button{display:flex;align-items:center;gap:6px;background:none;border-color:transparent;color:var(--mut)}
+.foot svg{width:20px;height:20px;stroke:currentColor}
+h3{margin:22px 0 10px;font-size:16px}
+h3 small{margin-left:8px;font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1;min-height:0;padding:0;border-radius:14px}
+.tile b{font-size:20px;line-height:1.1}
+.tile span{height:14px;font-size:10px;letter-spacing:1px;color:var(--mut)}
+.tile.dn{border-color:var(--acc)}
+.tile.dn span{color:var(--acc)}
+.tile.nx{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.tile.nx span{color:var(--bg)}
+.row>span:first-child{min-width:0}.dc input,.dc textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--off);background:var(--bg);color:inherit;font-size:15px;font-family:inherit}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:0 0 10px;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--off);text-align:left}
+.sw{flex:none;display:block;position:relative;box-sizing:border-box;width:46px;min-width:46px;height:28px;border-radius:14px;background:color-mix(in srgb,var(--mut) 38%,var(--card));border:1px solid color-mix(in srgb,var(--mut) 60%,transparent);transition:background .2s}
+.sw::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.45);transition:transform .2s}
+.sw.on{background:var(--acc);border-color:var(--acc)}
+.sw.on::after{transform:translateX(18px)}
+.seg{display:flex;gap:4px}
+.seg button{min-height:34px;padding:4px 10px;font-size:13px}
+.seg .on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.dng{color:var(--rd)}
+.ft{text-align:center;color:var(--mut);font-size:13px;margin-top:22px}
+.st{display:flex;gap:12px;margin:0 0 12px;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--off)}
+.st>b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--bg);display:grid;place-items:center}
+.st p{margin:0}
+.ex{display:flex;align-items:center;gap:8px;margin:8px 0 4px}
+.g.gn::after,.g.yl::after,.g.rd::after{position:absolute;right:7px;top:3px;font-size:15px;font-weight:800;line-height:1}
+.g.gn::after{content:'✓';color:var(--gn)}
+.g.yl::after{content:'△';color:var(--yl)}
+.g.rd::after{content:'✗';color:var(--rd)}
+.cx{align-items:center;justify-content:space-between}
+.lk{opacity:.55;align-items:center}
+#game nav{display:grid;grid-template-columns:88px 1fr 88px;align-items:center}
+#game nav>button{justify-self:start}
+nav .hr{display:flex;justify-self:end}
+#lv b,.xv b{display:block;font-size:17px}
+#hb{position:relative}
+#hb svg,.xn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#hb:disabled{opacity:.35}
+.bd{position:absolute;right:3px;top:3px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:var(--acc);color:var(--bg);font:700 10px/16px system-ui;font-style:normal;text-align:center}
+#game{padding-bottom:230px}
+.bz #lab,.bz #tools,.bz #bar,.bz #tray{pointer-events:none}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:10px 0 4px;background:var(--off);border-radius:14px}
+.seg3 button{min-height:40px;border:0;background:transparent;border-radius:11px;font-weight:600;color:var(--mut)}
+.seg3 button.on{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.pill{margin:14px 0 4px;text-align:center;font-weight:700;color:var(--acc)}
+#tip{margin:8px 2px 12px;min-height:0;font-size:14px}
+#lab,.xl{padding:18px 8px 16px;background:var(--card);border:1px solid var(--off);border-radius:22px;gap:6px}
+.g{width:var(--gw,min(36vw,168px))}
+.gw small{font-size:13px}
+.ar{align-self:center;margin-top:20px;color:var(--mut);font-size:26px;line-height:1}
+.pl{border-radius:50%;width:40px;height:40px;min-height:40px}
+.tl{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 10px;min-height:36px}
+#tools{position:fixed;left:0;right:0;bottom:var(--th,0px);z-index:19;padding:6px 12px;background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--off)}#tools:empty{display:none}#tools .tl{margin:0 auto;max-width:480px}
+.tl>span{display:flex;gap:4px}
+.gh{min-height:36px;padding:4px 12px;font-size:13px;border-radius:10px;background:none;color:var(--mut)}
+button.w{width:100%;min-height:54px;font-size:17px;border-radius:16px}
+#res,.xr{min-height:0;margin:12px 0;padding:12px 14px;background:var(--card);border:1px solid var(--off);border-radius:16px}
+#res:empty,.xr:empty{display:none}
+.lh{margin:20px 2px 8px}
+#log,.xg{display:flex;flex-wrap:wrap;gap:8px;padding:2px 2px 8px}
+.p2{flex:none;margin:0}
+#tray{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--off)}
+.dk{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:6px}.th{display:flex;align-items:center;gap:8px}.th input{flex:1;min-width:0;height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--off);background:var(--bg);color:inherit;font-size:14px}.tx{flex:none;font-size:13px;padding:6px 10px;border-radius:10px}.dk.ex .rs{flex-wrap:wrap;overflow-x:hidden;overflow-y:auto;max-height:42vh}
+.dk>b{flex:none;font-size:13px}
+.rs{display:flex;gap:8px;overflow-x:auto;padding:2px;scrollbar-width:none}
+.rc{flex:none;min-height:40px;padding:6px 12px;border-radius:12px;font-size:14px}
+.rc.vk{border:2px solid var(--gn)}
+.rc.no{opacity:.45}
+#cele{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(5,8,18,.62);backdrop-filter:blur(8px)}
+.cc{position:relative;isolation:isolate;width:min(86vw,360px);padding:26px 22px 22px;border-radius:26px;background:var(--card);text-align:center;animation:bn .55s cubic-bezier(.2,1.4,.4,1) both}
+.cc::before{content:'';position:absolute;inset:-4px;z-index:-1;border-radius:30px;background:conic-gradient(var(--acc),#f2b705,var(--gn),#4c8dff,var(--acc));filter:blur(16px);opacity:.6;animation:spin 5s linear infinite}
+.cc h2{margin:6px 0 4px;font-size:30px}
+.cc p{margin:0 0 6px;color:var(--mut)}
+.cc .g{margin:14px auto}
+.cs{color:var(--acc);font-weight:800;letter-spacing:.16em}
+.cf{position:absolute;width:8px;height:12px;border-radius:2px;pointer-events:none}
+.dm{cursor:pointer;flex:none}
+.dmc{display:flex;flex-direction:column;gap:8px;flex:none}
+.cuc{margin:0 0 12px;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--off)}.cuc b{display:block;font-size:15px}.cuc p{margin:2px 0 10px;font-size:13px;color:var(--mut)}
+.gh.gi{padding:6px 12px;min-height:38px;display:inline-flex;align-items:center;justify-content:center}.gh.gi svg,.lgd svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stg2{position:relative;overflow:hidden;pointer-events:none;margin-top:8px;padding:8px;border-radius:14px;background:var(--bg);border:1px solid var(--off)}
+.stg2 .xs{margin-bottom:8px}.stg2 .xt{margin-top:8px;padding:6px 10px;border:1px solid var(--off);border-radius:14px;background:var(--bg)}.stg2 .xt .tl{margin:0}.stg2 .xk{margin-top:8px;padding:8px 12px;border:1px solid var(--off);border-radius:14px;background:var(--card)}.stg2 .xb,.stg2 .xg,.stg2 .xr{margin-top:8px}.stg2 .xh{display:flex;justify-content:flex-end}
+.ovh{outline:3px solid var(--acc);outline-offset:2px;border-radius:10px}
+.ofm{position:absolute;left:0;top:0;font-size:26px;line-height:1;opacity:0;transition:transform .55s ease,opacity .3s;pointer-events:none;z-index:5;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}.ofi{display:block;transform-origin:50% 15%;transition:transform .12s ease-out}.ofm.tp .ofi{transform:translateY(8px) scale(.86)}.orp{position:absolute;width:36px;height:36px;border-radius:50%;border:3px solid var(--acc);pointer-events:none;z-index:4;animation:orp .55s ease-out forwards}@keyframes orp{from{transform:scale(.3);opacity:.95}to{transform:scale(1.7);opacity:0}}.ovp{transform:scale(.92);filter:brightness(1.25);transition:transform .1s,filter .1s}
+.osay{margin-top:8px;min-height:60px;display:flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid var(--off);text-align:center;font-weight:700;font-size:14px}.osay:empty{opacity:0}.stg2:not([data-say]) .osay{display:none}
+.stg2 .xv{padding:2px 2px 8px}.stg2 .xn{margin-bottom:8px}.xst{margin-top:10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}.xst .sts{font-size:34px;letter-spacing:4px;color:var(--yl);min-height:48px;line-height:1.3}.xd{margin-top:8px}.xd .dc{width:100%;animation:none;box-shadow:none}.xst .stt{font-size:14px;color:var(--mut);min-height:44px;line-height:1.5}
+.lgd{margin-top:8px}.lgd>div{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:6px}.lgd .lsw{flex:none;width:26px;height:18px;border-radius:6px;border:3px solid;box-sizing:border-box}.lgd .gi2{flex:none;display:grid;place-items:center;width:34px;height:30px;border-radius:10px;background:var(--off)}
+.st.ov{display:block}.st.ov>b{width:auto;height:auto;display:block;border-radius:0;background:none;color:inherit;font-size:16px;margin-bottom:4px}
+.ov .stg{position:relative;height:134px;margin-top:8px;border-radius:12px;background:var(--bg);border:1px solid var(--off);overflow:hidden}
+.mg{position:absolute;display:grid;grid-template-columns:repeat(5,14px);gap:2px}.mg i{width:14px;height:14px;border-radius:3px;background:var(--off)}.mg i.on{background:var(--acc)}
+.mb{position:absolute;top:100px;padding:4px 9px;border-radius:10px;background:var(--off);font-size:11px;white-space:nowrap}.mb.hl{background:var(--acc);color:#fff}
+.say{position:absolute;left:10px;right:10px;top:34px;text-align:center;font-size:13px;font-weight:700}
+.fm{position:absolute;left:0;top:0;font-size:24px;line-height:1;transition:transform .5s ease;pointer-events:none;z-index:2;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}.fm.tp{animation:ovt .22s}@keyframes ovt{50%{scale:.8}}
+.gx{margin-left:6px;padding:1px 8px;min-height:0;border-radius:10px;background:var(--off);color:var(--mut);font-size:11px;border:0}
+@keyframes bn{from{transform:scale(.6);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+:root{--cell:var(--off)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--cell:#3a4151}}
+:root[data-theme=dark]{--cell:#3a4151}
+.g i,.m i,.hg i{background:var(--cell)}
+#dlg{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(5,8,18,.6);backdrop-filter:blur(6px)}
+.dc{position:relative;width:min(86vw,340px);padding:22px 20px 18px;border-radius:22px;background:var(--card);border:1px solid var(--off);box-shadow:0 24px 60px -20px rgba(0,0,0,.6);animation:bn .35s cubic-bezier(.2,1.2,.4,1) both}
+.dh{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-weight:800;font-size:18px}
+.dh svg{width:22px;height:22px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dc p{margin:0 0 16px;line-height:1.7}
+.db{display:flex;gap:10px}
+.db button{flex:1;min-height:46px}
+.dx{position:absolute;right:10px;top:10px;width:40px;min-height:40px;padding:0;border:0;background:none;font-size:20px;color:var(--mut)}
+.hl{margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--off)}
+.hl.nw{border-color:var(--acc)}
+.kc i.on.c1{background:var(--acc)}
+.kc i.on.c2{background:#4c8dff}
+.kc i.on.c3{background:#f2b705}
+.cb.kc .g i.on.c1::after,.cb .g.kc i.on.c1::after{content:'';position:absolute;inset:32%;border-radius:50%;background:rgba(255,255,255,.9)}
+.cb.kc .g i.on.c3::after,.cb .g.kc i.on.c3::after{content:'';position:absolute;inset:33%;border-radius:2px;background:rgba(0,0,0,.45)}
+.bru{display:flex;gap:8px}
+.bs{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:3px solid var(--off)}
+.bs.on{border-color:var(--fg)}
+.bs.c1{background:var(--acc)}
+.bs.c2{background:#4c8dff}
+.bs.c3{background:#f2b705}
+.lf{display:flex;align-items:center;gap:10px}
+.tile{position:relative}
+.tile.in::after{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.tile.nx.in::after{background:var(--bg)}
+.tile .r3{font-size:9px;line-height:1.15;color:var(--acc);white-space:nowrap}.tile.nx .r3{color:var(--bg)}
+.nomo *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a0e1a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="黑箱實驗室"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"></head>
+<body>
+<main id="home" class="scr" hidden></main>
+<main id="levels" class="scr" hidden></main>
+<main id="settings" class="scr" hidden></main>
+<main id="help" class="scr" hidden></main>
+<main id="codex" class="scr" hidden></main>
+<main id="demo" class="scr" hidden></main>
+<main id="custom" class="scr" hidden></main>
+<main id="game" class="scr" hidden>
+<nav><button onclick="exitG()" aria-label="返回">‹</button><div id="lv"></div><span class="hr"><button id="hb" onclick="hint()" aria-label="提示"></button><button onclick="go(3)" aria-label="玩法">?</button></span></nav>
+<div id="seg"></div>
+<p id="tip"></p>
+<div id="lab"></div>
+<div id="tools"></div>
+<div id="bar"></div>
+<div id="res"></div>
+<h4 class="lh">已知資料 <small>點一筆，可帶回實驗台，或當作驗證題目</small></h4>
+<div id="log"></div>
+</main>
+<div id="tray" hidden></div>
+<div id="cele" hidden></div>
+<div id="dlg" hidden></div>
+<script>
+let N=5,M=25,K=1,BR=1;const $=s=>document.querySelector(s),Z=()=>Array(M).fill(0),setN=n=>{N=n;M=n*n};
+const T=f=>{const o=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)o.push(f(x,y));return o};
+const at=(g,x,y)=>x<0||y<0||x>=N||y>=N?0:+(g[y*N+x]>0);
+const nb=(g,x,y)=>at(g,x-1,y)+at(g,x+1,y)+at(g,x,y-1)+at(g,x,y+1);
+const nc=(g,x,y)=>{for(const[a,b]of[[0,-1],[0,1],[-1,0],[1,0]]){const u=x+a,v=y+b;if(u>=0&&v>=0&&u<N&&v<N&&g[v*N+u])return g[v*N+u]}return 0};
+const sh=(dx,dy)=>g=>T((x,y)=>g[((y-dy+N)%N)*N+(x-dx+N)%N]);
+const gr=d=>g=>{const o=Z();for(let i=0;i<N;i++){const v=[];for(let p=0;p<N;p++){const x=d<2?g[p*N+i]:g[i*N+p];if(x)v.push(x)}const k=v.length;v.forEach((x,j)=>{const p=d==0||d==3?N-k+j:j;o[d<2?p*N+i:i*N+p]=x})}return o};
+// 規則庫：每個運算都是一個小函式，規則 = 幾個運算串起來
+const OPS=[
+['右移一格',sh(1,0)],['左移一格',sh(-1,0)],['下移一格',sh(0,1)],['上移一格',sh(0,-1)],
+['左右鏡射',g=>T((x,y)=>g[y*N+N-1-x])],['上下鏡射',g=>T((x,y)=>g[(N-1-y)*N+x])],
+['順時針轉90°',g=>T((x,y)=>g[(N-1-x)*N+y])],['沿對角線翻轉',g=>T((x,y)=>g[x*N+y])],
+['黑白反相',g=>g.map(v=>v?0:1),'b'],
+['重力：下沉',gr(0)],['重力：上浮',gr(1)],['重力：左靠',gr(2)],['重力：右靠',gr(3)],
+['擴張一圈',g=>T((x,y)=>g[y*N+x]||nc(g,x,y))],
+['收縮一圈',g=>T((x,y)=>g[y*N+x]&&nb(g,x,y)==4?g[y*N+x]:0)],
+['只留輪廓',g=>T((x,y)=>g[y*N+x]&&nb(g,x,y)<4?g[y*N+x]:0)],
+['左右對稱補完',g=>T((x,y)=>g[y*N+x]||g[y*N+N-1-x])],
+['上下對稱補完',g=>T((x,y)=>g[y*N+x]||g[(N-1-y)*N+x])],
+['標出橫向變化',g=>T((x,y)=>g[y*N+x]^g[y*N+(x+N-1)%N]),'b']
+,
+['逆時針轉90°',g=>T((x,y)=>g[x*N+N-1-y])],
+['依亮格數排欄',g=>{const c=Array.from({length:N},(_,x)=>{let k=0;for(let y=0;y<N;y++)k+=g[y*N+x]>0;return k}),o=[...c.keys()].sort((a,b)=>c[a]-c[b]||a-b);return T((x,y)=>g[y*N+o[x]])}],
+['整列塗滿',g=>T((x,y)=>+g.slice(y*N,y*N+N).some(v=>v)),'b']
+,
+['顏色循環',g=>g.map(v=>v?v%K+1:0),'c'],
+['交換藍粉',g=>g.map(v=>v==1?2:v==2?1:v),'c'],
+['只留藍色',g=>g.map(v=>v==2?2:0),'c'],
+['外圈轉動',g=>{const R=[];for(let x=0;x<N;x++)R.push(x);for(let y=1;y<N;y++)R.push(y*N+N-1);for(let x=N-2;x>=0;x--)R.push((N-1)*N+x);for(let y=N-2;y>0;y--)R.push(y*N);const o=g.slice();R.forEach((f,j)=>{o[R[(j+1)%R.length]]=g[f]});return o}],
+['錯位',g=>T((x,y)=>g[y*N+(x-y+N)%N])],
+['蛇形翻轉',g=>T((x,y)=>y%2?g[y*N+N-1-x]:g[y*N+x])],
+['對折覆蓋',g=>T((x,y)=>g[(y<(N+1>>1)?y:N-1-y)*N+x])],
+['反對角線翻轉',g=>T((x,y)=>g[(N-1-x)*N+N-1-y])],
+['旋轉180°',g=>T((x,y)=>g[(N-1-y)*N+N-1-x])],
+['填洞',g=>{const r=Array(M).fill(0),q=[],add=i=>{if(!g[i]&&!r[i]){r[i]=1;q.push(i)}};for(let i=0;i<N;i++){add(i);add((N-1)*N+i);add(i*N);add(i*N+N-1)}while(q.length){const i=q.pop(),x=i%N,y=i/N|0;if(x>0)add(i-1);if(x<N-1)add(i+1);if(y>0)add(i-N);if(y<N-1)add(i+N)}return g.map((v,i)=>v||(r[i]?0:1))},'b'],
+['描外圈',g=>T((x,y)=>g[y*N+x]?0:nc8(g,x,y))],
+['拖影',g=>{const o=Z();for(let y=0;y<N;y++){let c=0;for(let x=0;x<N;x++){if(g[y*N+x])c=g[y*N+x];o[y*N+x]=c}}return o}],
+['清除落單',g=>T((x,y)=>g[y*N+x]&&nb(g,x,y)>0?g[y*N+x]:0)],
+['斜角擴張',g=>T((x,y)=>g[y*N+x]||nc(g,x,y)||nc8(g,x,y))],
+['斜角收縮',g=>T((x,y)=>g[y*N+x]&&nb8(g,x,y)==8?g[y*N+x]:0)],
+['殘影',g=>T((x,y)=>g[y*N+x]||g[y*N+(x+N-1)%N])],
+['生命遊戲一步',g=>T((x,y)=>{const n=nb8(g,x,y);return +(g[y*N+x]?n==2||n==3:n==3)}),'b'],
+['只留對稱的格子',g=>T((x,y)=>g[y*N+x]&&g[y*N+N-1-x]?g[y*N+x]:0)],
+['標出不對稱',g=>T((x,y)=>g[y*N+x]^g[y*N+N-1-x]),'b'],
+['標出縱向變化',g=>T((x,y)=>g[y*N+x]^g[((y+N-1)%N)*N+x]),'b'],
+['只留外框',g=>T((x,y)=>x==0||y==0||x==N-1||y==N-1?g[y*N+x]:0)],
+['清掉外框',g=>T((x,y)=>x==0||y==0||x==N-1||y==N-1?0:g[y*N+x])],
+['條紋遮罩',g=>T((x,y)=>y%2?0:g[y*N+x])],
+['棋盤遮罩',g=>T((x,y)=>(x+y)%2?0:g[y*N+x])],
+['依亮格數排橫列',g=>{const c=Array.from({length:N},(_,y)=>{let k=0;for(let x=0;x<N;x++)k+=g[y*N+x]>0;return k}),o=[...c.keys()].sort((a,b)=>c[a]-c[b]||a-b);return T((x,y)=>g[o[y]*N+x])}],
+['只留最多的一欄',g=>{const c=Array.from({length:N},(_,x)=>{let k=0;for(let y=0;y<N;y++)k+=g[y*N+x]>0;return k}),m=c.indexOf(Math.max(...c));return T((x,y)=>x==m?g[y*N+x]:0)}],
+['依顏色排序',g=>{const o=g.slice();for(let x=0;x<N;x++){const ys=[],vs=[];for(let y=0;y<N;y++)if(g[y*N+x]){ys.push(y);vs.push(g[y*N+x])}vs.sort((a,b)=>a-b);ys.forEach((y,j)=>{o[y*N+x]=vs[j]})}return o},'c'],
+['多數色塗滿',g=>{const c=Array(K+1).fill(0);g.forEach(v=>{if(v)c[v]++});let m=1;for(let i=2;i<=K;i++)if(c[i]>c[m])m=i;return g.map(v=>v?m:0)},'c'],
+['顏色順序反轉',g=>g.map(v=>v?K+1-v:0),'c'],
+['只留粉色',g=>g.map(v=>v==1?1:0),'c'],
+['只留黃色',g=>g.map(v=>v==3?3:0),'c3']
+];
+// ===== 規則調整：刪除 9 條（保留編號，舊存檔不會錯位）、改名、擴充家族 =====
+const DEL=new Set([13,14,18,21,33,36,38,41,47,50]),NEWD=[],NEWM=[],MV={},SNK={27:[1,1],73:[1,0],74:[0,0],75:[0,1]},RGA={25:[0,1],53:[0,0],54:[1,1],55:[1,0],56:[2,1],57:[2,0]},COL=new Set([22,23,24,49,51,52,82,83]),FLP={16:'Y',17:'X',66:'X',67:'X',68:'Y',69:'Y'},MSK=new Set([42,44,45,70,71,72,76,77,78]);
+const ringOf=(k,n)=>{const sn=N;N=n;M=n*n;try{return RGA.f(k)}finally{N=sn;M=sn*sn}};
+const mvOf=(o,a)=>{const n=Math.round(Math.sqrt(a.length)),sn=N;N=n;M=n*n;try{return MV[o](a)}finally{N=sn;M=sn*sn}};
+{
+ // 顏色疊加：暗0、粉1、黃2、藍3，超過就循環（兩色：0>1>2>0；單色：0>1>0）。程式內顏色碼 1=藍 2=粉 3=黃
+ const AD=(a,b)=>(a+b)%(K+1);
+ const ringIdx=k=>{const R=[];if(N-2*k<2)return R;for(let x=k;x<N-k;x++)R.push(k*N+x);for(let y=k+1;y<N-k;y++)R.push(y*N+N-1-k);for(let x=N-2-k;x>=k;x--)R.push((N-1-k)*N+x);for(let y=N-2-k;y>k;y--)R.push(y*N+k);return R};
+ const rrot=(k,cw)=>g=>{const R=ringIdx(k),n=R.length,sh=cw?n/4:n*3/4,o=g.slice();R.forEach((f,j)=>{o[R[(j+sh)%n]]=g[f]});return o};
+ const mvr=(f,t,k)=>[f,t%N-f%N,(t/N|0)-(f/N|0),k];
+ const rm_=(k,cw)=>a=>{const R=ringIdx(k),n=R.length,sh=cw?n/4:n*3/4,o=[];R.forEach((f,j)=>{if(a[f])o.push(mvr(f,R[(j+sh)%n],0))});return o};
+ const ghf=(dx,dy,sum)=>g=>T((x,y)=>{const s=g[((y-dy+N)%N)*N+(x-dx+N)%N],v=g[y*N+x];return sum?AD(v,s):v||s});
+ const ghm=(dx,dy)=>a=>a.flatMap((v,i)=>v?[[i,dx,dy,1]]:[]);
+ const fof=(ax,dn)=>g=>T((x,y)=>{const p=ax?y:x,q=N-1-p,h=N>>1;if(dn?p<h:p>=N-h)return 0;return AD(g[y*N+x],ax?g[q*N+x]:g[y*N+q])});
+ const fom=(ax,dn)=>a=>{const o=[],h=N>>1;a.forEach((v,i)=>{if(!v)return;const x=i%N,y=i/N|0,p=ax?y:x;if(dn?p<h:p>=N-h)o.push(mvr(i,ax?(N-1-p)*N+x:y*N+N-1-p,0))});return o};
+ const cnt=(a,ax)=>Array.from({length:N},(_,u)=>{let k=0;for(let w=0;w<N;w++)k+=a[ax?u*N+w:w*N+u]>0;return k});
+ MV[20]=a=>{const c=cnt(a,0),od=[...c.keys()].sort((p,q)=>c[p]-c[q]||p-q),o=[];a.forEach((v,i)=>{if(v)o.push(mvr(i,(i/N|0)*N+od.indexOf(i%N),0))});return o};
+ MV[46]=a=>{const c=cnt(a,1),od=[...c.keys()].sort((p,q)=>c[p]-c[q]||p-q),o=[];a.forEach((v,i)=>{if(v)o.push(mvr(i,od.indexOf(i/N|0)*N+i%N,0))});return o};
+ OPS[25]=['外圈順時針90°',rrot(0,1)];MV[25]=rm_(0,1);OPS[35][0]='擴張一圈';OPS[26][0]='往右錯位';OPS[37][0]='往右殘影';
+ const add=(nm,f,ds,mn,mv,fl)=>{OPS.push(fl?[nm,f,fl]:[nm,f]);NEWD.push(ds);NEWM.push(mn);if(mv)MV[OPS.length-1]=mv};
+ const rd=(k,w)=>`${k?'往內第 '+k+' 圈':'最外圈'}的格子沿著邊框${w}轉 90°，其他圈不動`,gd=d=>`每個亮格往${d}留下一格殘影（環繞），原本的格子不動`,sm='；重疊的格子，顏色按編號相加（暗0、粉1、藍2、黃3，超過就循環；兩色時 0>1>2>0，單色時重疊會變暗）',fd=(d,s)=>`${s}半部往${d}對折，疊在另一半上${sm}；奇數盤面正中間那一排自己疊自己（×2）；折過去的那一半會清空`;
+ add('外圈逆時針90°',rrot(0,0),rd(0,'逆時針'),32,rm_(0,0));
+ add('往內第1圈順時針90°',rrot(1,1),rd(1,'順時針'),39,rm_(1,1));add('往內第1圈逆時針90°',rrot(1,0),rd(1,'逆時針'),40,rm_(1,0));
+ add('往內第2圈順時針90°',rrot(2,1),rd(2,'順時針'),48,rm_(2,1));add('往內第2圈逆時針90°',rrot(2,0),rd(2,'逆時針'),49,rm_(2,0));
+ add('往左錯位',g=>T((x,y)=>g[y*N+(x+y)%N]),'每一列比上一列多往左移一格（環繞），第 1 列不動',26,a=>a.flatMap((v,i)=>v?[[i,-(i/N|0),0,0]]:[]));
+ add('往左殘影',ghf(-1,0),gd('左'),44,ghm(-1,0));add('往上殘影',ghf(0,-1),gd('上'),44,ghm(0,-1));add('往下殘影',ghf(0,1),gd('下'),44,ghm(0,1));
+ [['右',1,0],['左',-1,0],['上',0,-1],['下',0,1]].forEach(([d,dx,dy],i)=>add('往'+d+'殘影重疊',ghf(dx,dy,1),`每個格子往${d}複製一份（環繞）疊在原圖上${sm}`,i?50:48,ghm(dx,dy)));
+ [['下',1,1,'上'],['上',1,0,'下'],['右',0,1,'左'],['左',0,0,'右']].forEach(([d,ax,dn,s],i)=>add('往'+d+'對折重疊',fof(ax,dn),fd(d,s),i?57:55,fom(ax,dn)));
+ OPS[44][0]='留奇數列';OPS[27][0]='翻轉偶數列';OPS[48][0]='依顏色排序（由上到下）';
+ const rn=(x,y)=>Math.min(x,y,N-1-x,N-1-y);
+ add('留偶數列',g=>T((x,y)=>y%2==1?g[y*N+x]:0),'只留下第 2、4… 列，其他列清空',30);
+ add('留奇數欄',g=>T((x,y)=>x%2==0?g[y*N+x]:0),'只留下第 1、3、5… 欄，其他欄清空',30);
+ add('留偶數欄',g=>T((x,y)=>x%2==1?g[y*N+x]:0),'只留下第 2、4… 欄，其他欄清空',30);
+ add('翻轉奇數列',g=>T((x,y)=>y%2==0?g[y*N+N-1-x]:g[y*N+x]),'第 1、3、5… 列左右翻轉，其他列不動',38);
+ add('翻轉奇數欄',g=>T((x,y)=>x%2==0?g[(N-1-y)*N+x]:g[y*N+x]),'第 1、3、5… 欄上下翻轉，其他欄不動',38);
+ add('翻轉偶數欄',g=>T((x,y)=>x%2==1?g[(N-1-y)*N+x]:g[y*N+x]),'第 2、4… 欄上下翻轉，其他欄不動',38);
+ add('棋盤遮罩（反選）',g=>T((x,y)=>(x+y)%2?g[y*N+x]:0),'像棋盤一樣隔格保留，只留和左上角不同色的位置',40);
+ add('只留往內第1圈',g=>T((x,y)=>rn(x,y)==1?g[y*N+x]:0),'只留下往內數第 1 圈（最外圈裡面那一圈）的格子，其他清空',26);
+ add('只留往內第2圈',g=>T((x,y)=>rn(x,y)==2?g[y*N+x]:0),'只留下往內數第 2 圈的格子，其他清空',34);
+ add('清掉往內第1圈',g=>T((x,y)=>rn(x,y)==1?0:g[y*N+x]),'把往內數第 1 圈的格子清掉，其他不動',28);
+ add('清掉往內第2圈',g=>T((x,y)=>rn(x,y)==2?0:g[y*N+x]),'把往內數第 2 圈的格子清掉，其他不動',34);
+ add('依顏色排序（由左到右）',g=>{const o=g.slice();for(let y=0;y<N;y++){const xs=[],vs=[];for(let x=0;x<N;x++)if(g[y*N+x]){xs.push(x);vs.push(g[y*N+x])}vs.sort((a,b)=>a-b);xs.forEach((x,j)=>{o[y*N+x]=vs[j]})}return o},'每一列中有顏色的格子位置不動，顏色重新排列：粉在左、藍在中、黃在右',64,0,'c');
+ add('交換藍黃',g=>g.map(v=>v==2?3:v==3?2:v),'把藍色和黃色互相交換，粉色不變',50,0,'c3');
+ add('交換粉黃',g=>g.map(v=>v==1?3:v==3?1:v),'把粉色和黃色互相交換，藍色不變',52,0,'c3');
+ [35,32,37,59,60,61].forEach(i=>{OPS[i][2]='b'});RGA.f=ringIdx;
+ MV[48]=a=>{const o=[];for(let x=0;x<N;x++){const ps=[];for(let y=0;y<N;y++)if(a[y*N+x])ps.push(y);ps.slice().sort((p,q)=>a[p*N+x]-a[q*N+x]).forEach((y0,j)=>o.push(mvr(y0*N+x,ps[j]*N+x,0)))}return o};
+ MV[81]=a=>{const o=[];for(let y=0;y<N;y++){const ps=[];for(let x=0;x<N;x++)if(a[y*N+x])ps.push(x);ps.slice().sort((p,q)=>a[y*N+p]-a[y*N+q]).forEach((x0,j)=>o.push(mvr(y*N+x0,y*N+ps[j],0)))}return o};
+ MV[16]=a=>a.flatMap((v,i)=>{const x=i%N,m=(i/N|0)*N+N-1-x;return v&&!a[m]?[[i,N-1-2*x,0,1]]:[]});
+ MV[17]=a=>a.flatMap((v,i)=>{const y=i/N|0,m=(N-1-y)*N+i%N;return v&&!a[m]?[[i,0,N-1-2*y,1]]:[]});
+}
+const L=OPS.length;
+OPS.forEach(o=>{const f=o[1];o[1]=g=>{const n=Math.round(Math.sqrt(g.length)),sn=N;N=n;M=n*n;try{return f(g)}finally{N=sn;M=sn*sn}}});
+const okOp=i=>{const f=OPS[i][2];return!DEL.has(i)&&!(f=='c'&&K<2)&&!(f=='c3'&&K<3)&&!(f=='b'&&K>1)};
+const nb8=(g,x,y)=>{let s=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(a||b)s+=at(g,x+a,y+b);return s};
+const nc8=(g,x,y)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(!a&&!b)continue;const u=x+a,v=y+b;if(u>=0&&v>=0&&u<N&&v<N&&g[v*N+u])return g[v*N+u]}return 0};
+const MINL=[0,0,0,0,0,0,0,0,0,0,0,0,0,13,13,13,13,13,15,13,19,17,24,24,24,31,25,25,21,13,13,38,41,44,23,25,33,25,70,47,50,53,25,25,25,25,26,56,60,28,24,24,30];
+const DS=['整張圖右移 1 格，移出右邊的從左邊回來','整張圖左移 1 格，移出左邊的從右邊回來','整張圖下移 1 格，移出下面的從上面回來','整張圖上移 1 格，移出上面的從下面回來','左右對調，像照鏡子','上下顛倒','整張圖順時針轉四分之一圈','沿左上到右下的對角線翻轉，行與列互換','亮的變暗，暗的變亮','亮格像積木掉到每一欄的底部','亮格浮到每一欄的頂部','亮格滑到每一列的最左邊','亮格滑到每一列的最右邊','每個亮格向上下左右各長出一格','只留下上下左右四格都是亮格的亮格','只留下邊緣的亮格，被亮格包圍的會消失','把原圖疊上它的左右鏡像，任一邊亮就亮','把原圖疊上它的上下鏡像，任一邊亮就亮','和左邊鄰格（環繞）顏色不同的格子會變亮','整張圖逆時針轉四分之一圈','每一欄數亮格，亮格少的欄排左邊，多的排右邊','只要那一列有亮格，整列都變亮','顏色循環：粉→藍→黃→粉（只有兩色時就是粉藍互換）','把藍色和粉色互相交換，黃色不變','只留下藍色格子，其他顏色的格子都消失','最外圈的格子沿著邊框順時針走一格，裡面的不動','每一列比上一列多往右移一格（環繞），第 1 列不動','第 2、4… 列左右翻轉，其他列不動','把上半部複製、翻過去蓋住下半部（奇數盤面正中間那一列不動）','沿右上到左下的對角線翻轉','整張圖轉半圈（180°）','被亮格完全圍住、連不到邊界的空格會被填滿','只留下往八個方向（含斜角）擴張出來的那一圈，原本的亮格會消失','每個亮格往右一路拉長到邊界，碰到別的亮格就換成那一格','上下左右都沒有亮鄰居的孤立亮格會消失','每個亮格向八個方向（含斜角）各長出一格','只留下八個方向都有亮格的亮格','自己疊上往右移一格的自己（環繞）','康威生命遊戲走一步：活格周圍有 2～3 顆就繼續活，空格周圍剛好 3 顆就誕生，其他都消失','只留下左右鏡像位置也亮著的格子','左右鏡像位置一亮一暗的格子會亮起','和上面鄰格（環繞）顏色不同的格子會變亮','只留下盤面最外圈的格子，裡面的清掉','把盤面最外圈清掉，只留裡面的','只留下第 1、3、5… 列，其他列清空','像棋盤一樣隔格保留，只留和左上角同色的位置','每一列數亮格，亮格少的列排上面，多的排下面','只留下亮格最多的那一欄（一樣多時取最左邊），其他欄清空','每一欄中有顏色的格子位置不動，顏色重新排列：粉在上、藍在中、黃在下','所有有色的格子都變成數量最多的顏色（一樣多時取：粉、藍、黃）','顏色順序倒過來：藍變黃、黃變藍，粉不變（兩色時是藍粉互換）','只留下粉色格子，其他顏色消失','只留下黃色格子，其他顏色消失'];
+// 所有 1～3 道工序的假設規則（求解器用）
+NEWD.forEach(d=>DS.push(d));NEWM.forEach(m=>MINL.push(m));DS[25]='最外圈的格子沿著邊框順時針整圈轉 90°，裡面的不動';
+// 圖鑑／展示順序：相近的規則放一起，由簡單到困難
+const ORD0=[0,1,2,3,4,5,8,9,10,11,12,6,19,30,7,29,35,32,34,15,31,16,17,39,40,28,42,43,77,79,78,80,44,70,71,72,45,76,26,58,73,27,74,75,37,59,60,61,25,53,54,55,56,57,20,46,38,24,51,52,23,82,83,22,48,81,49,62,63,64,65,66,67,68,69],ORD=[...ORD0.filter(i=>!DEL.has(i)),...[...Array(L).keys()].filter(i=>!DEL.has(i)&&!ORD0.includes(i))];
+const H=[];for(let a=0;a<L;a++){H.push([a]);for(let b=0;b<L;b++)H.push([a,b])}
+const run=(s,g)=>s.reduce((a,i)=>OPS[i][1](a),g),key=g=>g.join('');
+const mulberry32=a=>()=>{let t=a+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+const rg=(r,d)=>Array.from({length:M},()=>r()<d?(K>1?1+(r()*K|0):1):0);
+const PRS={},probes=()=>{const k=N+'_'+K;return PRS[k]||(PRS[k]=(()=>{const r=mulberry32(99);return Array.from({length:24},(_,i)=>rg(r,.15+i%4*.12))})())};
+const hs=t=>{let a=2166136261,b=5381;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b,33)^c}return(a>>>0).toString(36)+(b>>>0).toString(36)};
+const sig=s=>hs(probes().map(p=>key(run(s,p))).join('|')),idS=()=>hs(probes().map(key).join('|'));
+const SG={},sigsTo=d=>{const k=N+'_'+K+'_'+d;return SG[k]||(SG[k]=new Set(H.filter(h=>h.length<=d&&h.every(okOp)).map(sig)))};
+// 關卡生成：隨機規則 → 求解器檢查（不可退化成更少工序、範例要留下誤導假設、新題要能分辨所有假設）
+const BANDS=[[1,12,1],[13,36,2],[37,66,3],[67,96,4],[97,1e9,5]],P1=[4,4,8,8,9,9,13];
+const redundant=r=>r.some((o,i)=>i&&(q=>q==idS()||sigsTo(1).has(q))(sig([r[i-1],o])));
+const nz=g=>{const k=g.reduce((a,v)=>a+(v>0),0);return k>=3&&k<=M-3};
+const ham=(a,b)=>a.reduce((s,v,i)=>s+((v||0)!=(b[i]||0)),0);
+// 重新出一題：和 avoid 裡每張圖都差 3 格以上；每個步驟都有變化（nz）；少掉任一條規則答案都會不同（vis）；能分辨所有「符合實驗結果的候選規則」（reps）
+const rerollQ=(lv,avoid)=>{const rule=lv.rule,d=lv.d,reps=lv.reps||[],vis=g=>d<2||rule.every((_,i)=>key(run(rule.filter((_,j)=>j!=i),g))!=key(run(rule,g)));
+ for(let t=0;t<600;t++){const g=rg(Math.random,.3+Math.random()*(d>1?.35:.2));if(avoid.some(x=>ham(x,g)<=2))continue;if(reps.length>1&&new Set(reps.map(h=>key(run(h,g)))).size!=reps.length)continue;if(!vis(g))continue;let x=g;if(rule.every(o=>nz(x=OPS[o][1](x))))return g}return null};
+const blob=(r,big)=>{const g=Z(),k=big?1:1+(r()*2|0);for(let t=0;t<k;t++){const w=Math.min(N,big?N-1+(r()*2|0):3+(r()*2|0)),h=Math.min(N,big?N-1+(r()*2|0):3+(r()*2|0)),x0=r()*(N-w+1)|0,y0=r()*(N-h+1)|0;for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)g[y*N+x]=K>1?1+(r()*K|0):1}return g};
+const cons=(e,t,C,D)=>{const o=[];for(const a of C){const x=OPS[a][1](e);if(key(x)==t)o.push([a]);if(D<2)continue;for(const b of C){const y=OPS[b][1](x);if(key(y)==t)o.push([a,b]);if(D<3)continue;for(const c of C)if(key(OPS[c][1](y))==t)o.push([a,b,c])}}return o};
+// 無盡關卡：依關卡編號決定工序數（1～5）與規則池；求解器檢查退化、誤導範例、新題可分辨，並估出需要的實驗次數
+// 盤面大小與顏色數：越後面的關卡越大、顏色越多
+const spec=(n,d,r)=>{if(n&&n<=3)return[4,1];const w=d<2?[[5,1]]:d<4?[[5,1],[5,1],[5,1],[5,1],[5,2]]:d<5?[[5,1],[5,2],[6,1],[6,2],[5,3]]:[[6,1],[6,2],[6,3],[7,2],[6,1],[5,3]];const x=w[r()*w.length|0];return n&&n<24?[x[0],1]:x};
+// 前 12 關每關不同規則；有「新規則」的關卡回到 1 道工序；新工序數的第一關會提示
+const CUR1=[0,2,4,6,8,9,5,35,11,7,16,19];
+const INTRO={15:18,17:21,19:20,21:28,23:34,24:22,26:46,28:49,31:25,33:36,38:31,41:32,44:33,47:39,50:40,53:41,56:47,60:48,70:38};
+// 全新概念的規則（輪廓、錯位、蛇形、殘影、斜角、外框、條紋、棋盤、顏色類）：先在 1 道工序的關卡登場，之後才會混進多工序關卡
+Object.assign(INTRO,{16:15,20:42,22:43,25:26,27:44,30:35,34:27,36:45,40:24,43:37,46:23,49:50,52:51,63:52});Object.assign(MINL,{15:16,42:20,43:22,26:25,44:27,35:30,27:34,45:36,24:40,37:43,23:46,50:49,51:52,52:63});
+[15,17,30,33,44,49,53,56,70].forEach(k=>delete INTRO[k]);Object.assign(INTRO,{39:54,48:62,55:66});MINL[35]=13;
+const NB={13:[1,2],37:[2,3],67:[3,4],97:[4,5]};
+// 五個分頁：每個從第 1 關開始。編號 = 分頁×10000 + 關卡；分頁的工序數固定（暖身 1…傳說 5）
+const BASE=[0,12,36,66,96],TN5=['暖身','進階','高手','大師','傳說'],HARD=new Set(Object.values(INTRO));
+// 進關卡時檢查：關卡裡有玩家還沒認識的難規則 → 換成只有這條規則的 1 道工序關卡，並提示
+const fixIntro=(n,lv)=>{if(typeof n!='number')return lv;const dc=S.cx||[],nu=lv.rule.find(o=>HARD.has(o)&&!dc.includes(o));if(nu==null)return lv;if(lv.d==1){lv.intro=nu;return lv}const l=gen(n,0,nu);l.intro=nu;return l};
+// 解鎖：每個分頁內要依序通關；通關前一個分頁的指定關數，才會開放下一個分頁
+const UNL=[0,12,15,20,25],clearedIn=t=>Object.keys(SV).filter(k=>/^\d+$/.test(k)&&(k/10000|0)==t&&SV[k]).length,tierOpen=t=>t==0||clearedIn(t-1)>=UNL[t],canPlay=id=>typeof id!='number'||(tierOpen(id/10000|0)&&(id%10000==1||!!SV[id-1]));
+function gen(n,sd,fo){
+ sd=sd|0;const id0=n,dy=typeof n=='string',cu=dy&&n[0]=='c',TI=dy?0:n/10000|0,s=dy?+n.slice(1):n;if(!dy)n=BASE[TI]+n%10000;const bd=dy?0:BANDS.find(b=>n<=b[1]),it=dy?null:fo!=null?fo:null,d=it!=null?1:cu?S.cu.d:dy?2+s%4:TI+1,pos=dy?s%7/7:Math.min(1,(n-BASE[TI])/24);
+ const r=mulberry32(s*7919+1+sd*104729),sp=it!=null?[5,(OPS[it][2]||'')=='c3'?3:(OPS[it][2]||'')[0]=='c'?2:1]:cu?[S.cu.n,S.cu.K]:spec(dy?0:n,d,r);if(S.bs&&!dy&&sd<3)sp[0]=S.bs;setN(sp[0]);K=sp[1];const lvg=dy?80:n,ops=[...Array(d==1&&n<=12?P1[Math.min(n-1,6)]||13:L).keys()].filter(i=>okOp(i)&&MINL[i]<=lvg&&(!cu||!S.cu.only||sd>=3||!(S.cx||[]).some(okOp)||(S.cx||[]).includes(i))),mk=d==1?1:2,fixed=it!=null?[it]:(!dy&&d==1&&CUR1[n-1]!=null?[CUR1[n-1]]:null);let best=null;
+ for(let t=0;t<300;t++){
+  const rule=fixed&&(it!=null||t<60)?fixed.slice():Array.from({length:d},()=>ops[r()*ops.length|0]),rs=sig(rule);
+  if(rs==idS()||redundant(rule)||(d>1&&sigsTo(Math.min(d-1,2)).has(rs)))continue;
+  // 每一道工序都必須在範例和新題上看得見（不能被後面的規則蓋掉）；試三種範例風格：稀疏、緊密、成塊
+  const skip=i=>rule.filter((_,j)=>j!=i),vis=g=>d<2||rule.every((_,i)=>key(run(skip(i),g))!=key(run(rule,g)));let ex,tr,sy=0,okx=false;
+  for(;sy<3;sy++){const mg=sy==0?()=>rg(r,.2+r()*(d>1?.45:.2)):sy==1?()=>rg(r,.55+r()*.25):()=>blob(r,rule.includes(36));
+   ex=Array.from({length:d<3?2:3},mg);tr=ex.map(e=>{let g=e;return rule.map(o=>g=OPS[o][1](g))});
+   okx=!ex.some((e,i)=>key(e)==key(tr[i][d-1])||!tr[i].every(nz))&&(d<2||rule.every((_,i)=>ex.some((e,k)=>key(run(skip(i),e))!=key(tr[k][d-1]))));
+   if(okx)break}
+  if(!okx)continue;
+  const out=tr.map(x=>x[d-1]);let k=0,ne=0,te=null,reps=[];
+  if(d<4){
+   const ok=out.map(key),cl=new Map;
+   for(const h of cons(ex[0],ok[0],ops,Math.min(d,2)))if(ex.every((e,i)=>!i||key(run(h,e))==ok[i])){const q=sig(h);if(!cl.has(q))cl.set(q,h)}
+   if(!cl.has(rs))cl.set(rs,rule);k=cl.size;if(k<1||k>12)continue;reps=[...cl.values()];
+  }
+  for(let q=0;q<80&&!te;q++){const g=sy==0?rg(r,.3+r()*(d>1?.35:.2)):sy==1?rg(r,.55+r()*.25):blob(r,rule.includes(36));if(new Set(reps.map(h=>key(run(h,g)))).size==k&&vis(g)){let x=g;if(rule.every(o=>nz(x=OPS[o][1](x))))te=g}}
+  if(!te)continue;
+  if(k>1){const cand=Array.from({length:20},()=>rg(r,.3+r()*.2));let rem=reps;while(rem.length>1&&ne<6){let bg=0,bs=1e9;for(const g of cand){const u=key(run(rule,g)),z=rem.filter(h=>key(run(h,g))==u).length;if(z<bs){bs=z;bg=g}}if(bs>=rem.length)break;const u=key(run(rule,bg));rem=rem.filter(h=>key(run(h,bg))==u);ne++}}
+  const c={rule,ex,out,te,reps,ans:run(rule,te),n:N,K,d,B:cu&&S.cu.B?S.cu.B:d>3?d+2:Math.min(8,Math.max(3,ne*2+2)),rx:cu&&S.cu.only&&(sd>=3||!(S.cx||[]).some(okOp))?1:0,k,ne,dif:Math.min(10,Math.round(d*1.6+ne*.8+k*.25+(N-5)*.7+(K-1)*.8))};
+  if(d>3||(k>=mk&&k<=Math.max(mk,3+Math.ceil(pos*3))))return c;
+  best=best||c;if(t>(d==3?10:16))break;
+ }
+ return best||(cu?(sd<6?gen(id0,sd+1,fo):gen('d'+(s+1))):dy?gen('d'+(s+1)):gen(id0,sd+1,fo));
+}
+// ---------- 介面 ----------
+// ===== 用戶與存檔 =====
+// 存檔安全：寫入前先把舊值留一份 .bak，讀取失敗會自動改讀備份；更新遊戲只會「遷移」格式，不會刪資料；也會要求瀏覽器不要清掉資料
+const APP_VER='1.0.0',SCHEMA=2;
+const jget=(k,d)=>{for(const key of [k,k+'.bak']){try{const v=localStorage.getItem(key);if(v!=null){const o=JSON.parse(v);if(o!=null)return o}}catch(e){}}return d};
+const jset=(k,o)=>{try{const prev=localStorage.getItem(k);if(prev)localStorage.setItem(k+'.bak',prev);localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const REG=(()=>{let r=jget('bbu',null);if(!r||!Array.isArray(r.list)||!r.list.length){const id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);r={v:SCHEMA,cur:id,seq:1,list:[{id,name:'玩家 1',key:'',t:Date.now()}]}}
+ if(!r.list.some(p=>p.id==r.cur))r.cur=r.list[0].id;
+ /* 之後若要改存檔格式，在這裡依 r.v 做遷移（只轉換，不要刪資料） */
+ r.v=SCHEMA;jset('bbu',r);return r})();
+const prof=()=>REG.list.find(p=>p.id==REG.cur)||REG.list[0],uk=b=>{const p=prof();return p&&p.key?b+'.'+p.key:b},saveReg=()=>jset('bbu',REG);
+const touchP=()=>{const p=prof();if(p){p.t=Date.now();saveReg();cloudPushSoon()}};
+const SV=jget(uk('bbx2'),{}),saveSV=()=>{jset(uk('bbx2'),SV);touchP()};
+const LV={},NS=['第一步','第二步','第三步','第四步','第五步'];let st,paint=null,pEl,pS;
+// ===== 音效（WebAudio 合成，不需要音檔）=====
+let AX;const ac=()=>{try{AX=AX||new(window.AudioContext||window.webkitAudioContext)();if(AX.state=='suspended')AX.resume();return AX}catch(e){return null}};
+const tone=(f,t0,d,ty,v,f2)=>{const a=ac();if(!a)return;try{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=ty||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03)}catch(e){}};
+const SFX={tap:[[1200,0,.03,'triangle',.03]],tick:[[900,0,.05,'sine',.04]],draw:[[660,0,.05,'triangle',.05]],erase:[[330,0,.05,'triangle',.05]],fire:[[220,0,.25,'sawtooth',.03,560]],pop:[[520,0,.1,'sine',.07],[780,.07,.14,'sine',.07]],undo:[[620,0,.1,'triangle',.05,380]],clear:[[520,0,.2,'triangle',.05,150]],dice:[[700,0,.04,'square',.025],[520,.06,.04,'square',.025],[880,.12,.04,'square',.025],[620,.18,.05,'square',.025]],step:[[500,0,.07,'sine',.06],[750,.07,.1,'sine',.06]],unstep:[[750,0,.07,'sine',.06],[500,.07,.1,'sine',.06]],save:[[660,0,.08,'sine',.06],[990,.08,.12,'sine',.06]],apply:[[440,0,.14,'triangle',.05,720]],hint:[[880,0,.12,'sine',.06],[1320,.1,.16,'sine',.05]],ok:[[660,0,.1,'sine',.07],[880,.1,.18,'sine',.07]],no:[[300,0,.16,'sawtooth',.04],[240,.14,.2,'sawtooth',.04]],wrong:[[260,0,.18,'square',.04],[200,.16,.3,'square',.04]],win:[[523,0,.12,'sine',.07],[659,.1,.12,'sine',.07],[784,.2,.12,'sine',.07],[1047,.3,.3,'sine',.07]],unlock:[[523,0,.1,'triangle',.07],[659,.09,.1,'triangle',.07],[784,.18,.1,'triangle',.07],[1047,.27,.1,'triangle',.07],[1319,.36,.35,'triangle',.07]],start:[[400,0,.12,'triangle',.05,640]],open:[[700,0,.08,'sine',.05,900]],close:[[900,0,.08,'sine',.05,600]],toast:[[1000,0,.07,'sine',.05],[1300,.06,.08,'sine',.04]],err:[[180,0,.25,'sawtooth',.04]],sad:[[392,0,.18,'sine',.05],[330,.16,.18,'sine',.05],[262,.32,.3,'sine',.05]]};
+const sfx=n=>{if(!S.snd)return;(SFX[n]||[]).forEach(a=>tone(...a))};
+let LSD=0;const sfxDraw=p=>{const t=Date.now();if(t-LSD>45){LSD=t;sfx(p?'draw':'erase')}};
+const winSfx=n=>{[784,988,1175].slice(0,n).forEach((f,i)=>setTimeout(()=>{if(S.snd)tone(f,0,.28,'sine',.07)},800+i*250))};
+const BZ={'10':'tick','15':'hint','20':'ok','30':'win','31':'unlock','30,30,30':'no','40,40,40':'wrong'};
+const buzz=p=>{if(S.vib)try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}sfx(BZ[String(p)]||'tick')};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled&&!b.closest('.stg2'))sfx('tap')},true);
+const desc=s=>s.map(i=>OPS[i][0]).join('，再');
+const cellsH=(g,pop,fc)=>{const col=fc||K>1||g.some(v=>v>1);return g.map((v,i)=>`<i data-i=${i} style="--i:${i}"${v?` class="on${col?' c'+v:''}${pop?' pop':''}"`:''}></i>`).join('')};
+const mini=g=>{const n=Math.round(Math.sqrt(g.length));return`<span class="m" style="--n:${n};--cs:${(45/n).toFixed(1)}px">${g.map(v=>`<i${v?` class="on c${v}"`:''}></i>`).join('')}</span>`};
+const perms=a=>a.length<2?[a]:a.flatMap((x,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(p=>[x,...p]));
+const B=(t,f,c,x)=>`<button${c?` class="${c}"`:''} onclick="${f}"${x||''}>${t}</button>`;
+// 重力：回傳每個亮格 [原位置, 落點]
+const mapG=(a,d)=>{const N=Math.round(Math.sqrt(a.length)),m=[];for(let i=0;i<N;i++){const idx=[];for(let p=0;p<N;p++){const c=d<2?p*N+i:i*N+p;if(a[c])idx.push(c)}const k=idx.length;idx.forEach((c,j)=>{const pos=d==0||d==3?N-k+j:j;m.push([c,d<2?pos*N+i:i*N+pos])})}return m};
+// ===== 教學：聚光燈＋說明泡泡。第一次遇到該功能才出現；需要操作的步驟會等你做完自動繼續；可隨時「跳過教學」 =====
+let TT=null;
+// 兩種步驟：文字步驟＝說明卡片（右上 ✕ 關閉就繼續）；手把手步驟＝只有手指動畫示範（點一下／按住滑動），不放文字
+const gBtn=t=>()=>[...document.querySelectorAll('#tools .gh')].find(b=>b.getAttribute('aria-label')==t||b.textContent==t),segB=i=>()=>document.querySelectorAll('#seg .seg3 button')[i],
+ inG=()=>document.querySelector('#lab .g[data-k="0"]'),ansG=()=>{const g=document.querySelectorAll('#lab .g.o');return g[g.length-1]},
+ cel=(g,i)=>g&&g.querySelector(`i[data-i="${i}"]`),mid=()=>{const n=st.lv.n;return(n>>1)*n+(n>>1)},ans=()=>st.tg[st.tg.length-1];
+const fb=()=>document.querySelector('#bar .w'),pl_=()=>document.querySelector('.pl'),rvB=t=>()=>[...document.querySelectorAll('#bar button')].find(b=>b.textContent.includes(t)),vr_=()=>document.querySelector(`#tray .rc[onclick="useRule(${st.lv.rule[0]})"]`);
+// 作答引導：算出「下一個該點／該滑的格子」。亮格連成一排（3 格以上）就教按住滑動，否則點一下；畫錯的亮格會指示點掉
+const ansPlan=(n,ca,cu)=>{const i=ca.findIndex((v,j)=>(v||0)!=(cu[j]||0));if(i<0)return null;let j=i;if(ca[i]&&!cu[i])while(j%n<n-1&&ca[j+1]&&!cu[j+1])j++;return{k:j-i>=2?'drag':'tap',i,j}};
+const TUTS={
+basic:[
+{t:'歡迎來到黑箱實驗室',p:'機器裡藏著一條<b>規則</b>，會把你放進去的圖案變成另一個圖案。接下來先做幾個實驗，找出它對圖案做了什麼，再替新題畫出答案。跟著手指做！'},
+{h:'tap',m:'lab',c:'① 先放一格亮格，當作實驗材料',s:()=>cel(inG(),mid()),w:()=>st.gi.some(v=>v)},
+{h:'tap',m:'lab',c:'② 投入機器，看它會變成什麼',s:fb,w:()=>st.used>0},
+{s:'#lab .g.o',m:'lab',t:'比較輸入和輸出',p:'左邊是你放進去的，右邊是機器的輸出。<b>亮格跑到哪裡去了？</b>這就是找規則的線索。'},
+{t:'怎麼想？',p:'① 一次只改<b>一個地方</b>（例如只換亮格的位置）。<br>② 觀察亮格怎麼變：移動？翻轉？變多？消失？<br>③ 猜出規則後，用一個<b>新圖案驗證</b>，有把握再作答。'},
+{h:'tap',m:'lab',c:'③ 換個位置再試：先清空輸入',s:gBtn('清空'),w:()=>!st.gi.some(v=>v)},
+{h:'tap',m:'lab',c:'換個位置，再放一格',s:()=>cel(inG(),st.lv.n+1),w:()=>st.gi.some(v=>v)},
+{h:'tap',m:'lab',c:'再投入一次：兩次的變化一樣嗎？',s:fb,i:T=>{T.v=st.used},w:()=>st.used>TT.v},
+{h:'tap',m:'lab',c:'想不到怎麼試？按「隨機」讓機器出題',s:gBtn('隨機'),i:T=>{T.v=st.gi.join()},w:()=>st.gi.join()!=TT.v},
+{h:'tap',m:'lab',c:'投入看看，驗證你的猜想',s:fb,i:T=>{T.v=st.used},w:()=>st.used>TT.v},
+{h:'tap',m:'lab',c:'做過的實驗都留在這裡，點一下叫回來比較',s:()=>document.querySelector('#log [onclick]'),w:()=>st.gi.some(v=>v)},
+{h:'tap',c:'卡住時可以按燈泡看提示（但會少一顆星）',s:'#hb',w:()=>!$('#dlg').hidden},
+{h:'tap',c:'這次先取消，靠自己想',s:()=>document.querySelector('#dlg .db button'),w:()=>$('#dlg').hidden},
+{h:'tap',c:'有把握了，切到「作答」',s:segB(2),w:()=>st.mode=='test'},
+{h:'ans',m:'test',c:'替新題畫出機器會輸出的結果',w:()=>ans().join()==st.lv.ans.join()},
+{h:'tap',m:'test',c:'畫好了，提交答案',s:fb,pre:()=>ans().some(v=>v),w:()=>st.wrong>0||st.done},
+{t:'星星怎麼算？',p:'星星看<b>速度</b>和<b>有沒有用提示</b>（用了提示最高 2 顆星），答錯和實驗次數都不影響。慢慢想沒關係，祝你好運！'}],
+verify:[
+{t:'第 2 關：學會「驗證」',p:'當你<b>有一個猜想</b>，卻不確定時，就用驗證：把你猜的規則套在隨機題上，如果機器真的有這條規則，就會做出一樣的結果。一條一條測，就能排除錯的。'},
+{h:'tap',c:'猜不準時，切到「驗證」來排除',u:'ver',s:segB(1),w:()=>st.mode=='ver'},
+{h:'tap',m:'ver',c:'選一條你猜的規則，自動套到題目上',u:'rule',s:vr_,w:()=>st.va.some(v=>v)},
+{h:'ans',m:'ver',c:'還沒套上？照著畫出這條規則的結果',g:ansG,exp:()=>OPS[st.lv.rule[0]][1](st.vq),cu:()=>st.va,w:()=>st.va.join()==OPS[st.lv.rule[0]][1](st.vq).join()},
+{h:'tap',m:'ver',c:'按「驗證」：機器真的有這條規則嗎？',u:'verify',s:fb,w:()=>st.vok.length+st.vno.length>0},
+{s:'#res',m:'ver',t:'看結果',p:'<b>綠色 ✓</b>＝機器真的有這條規則，作答時可以放心用。<b>✗</b>＝機器沒有，可以排除。'},
+{h:'tap',m:'ver',c:'換一題再測，結果一致才更有把握',u:'newq',s:gBtn('換一題'),i:T=>{T.v=st.vq.join()},w:()=>st.vq.join()!=TT.v}],
+multi:[
+{t:'多道工序登場',p:'這一關機器會<b>連續做好幾個動作</b>（看畫面上方的「N 道工序」）。要把每一步分開想。跟著手指試試！'},
+{h:'tap',m:'lab',c:'先投入一次，看整體的變化',u:'fire',s:fb,w:()=>st.used>0},
+{h:'tap',m:'lab',c:'按「＋」，拆出中間步驟格',u:'mid',s:pl_,w:()=>st.mid.length>0},
+{h:'tap',m:'lab',c:'在中間格畫出「第一步做完」的樣子',u:'draw',s:()=>cel(document.querySelector('#lab .g[data-k="1"]'),mid()),w:()=>st.mid.some(g=>g.some(v=>v))},
+{h:'tap',m:'lab',c:'存起來，之後叫出這筆實驗，步驟還在',u:'save',s:gBtn('儲存步驟'),w:()=>/已儲存/.test(st.msg)},
+{h:'tap',c:'要作答了，切到「作答」',u:'test',s:segB(2),w:()=>st.mode=='test'},
+{h:'tap',m:'test',c:'作答也一樣，按「＋」拆成步驟格',u:'mid',s:pl_,w:()=>st.tg.length>1},
+{h:'tap',m:'test',c:'想合併回一格？按「收回步驟」',u:'rm',s:gBtn('收回步驟'),w:()=>st.tg.length==1},
+{h:'tap',m:'test',c:'再展開一次，準備一步一步畫',u:'mid',s:pl_,w:()=>st.tg.length>1},
+{s:'#lab',m:'test',t:'提交後看框色',p:'每一格代表一道工序，最後一格是最終答案。提交後每一格會有框色：<b>綠</b>＝這步對了，<b>黃</b>＝規則對但順序不對，<b>紅</b>＝這步不對。'}],
+color:[
+{h:'tap',m:'lab',c:'這關有多種顏色：先換一個顏色',u:'brush',s:()=>document.querySelectorAll('#tools .bs')[1],i:T=>{T.v=BR},w:()=>BR!=TT.v},
+{h:'tap',m:'lab',c:'用這個顏色點一格，看機器怎麼處理顏色',u:'draw',s:()=>cel(inG(),mid()),w:()=>st.gi.some(v=>v&&v==BR)},
+{t:'留意顏色變化',p:'顏色也是規則的一部分，有些規則專門處理顏色。實驗時多觀察：顏色<b>有沒有換</b>、<b>哪些留下來</b>。'}],
+apply:[{h:'tap',m:'test',c:'點一條你猜的規則，結果會自動套到答案格',s:()=>document.querySelector('#tray .rc'),i:T=>{T.v=st.tg.map(g=>g.join()).join('|')},w:()=>st.tg.map(g=>g.join()).join('|')!=TT.v,u:'rule'}],
+tray:[
+{h:'tap',c:'學到的規則變多了：按「展開」一次看全部',u:'tx',s:'#tray .tx',w:()=>!!TX},
+{h:'tap',c:'再按一次，收起來',u:'tx',s:'#tray .tx',w:()=>!TX},
+{s:'#tq',t:'搜尋規則',p:'規則太多找不到？在這裡輸入規則名稱的一部分（例如「順時針」），就能快速找到。'}],
+giveup:[{s:gBtn('看答案'),t:'看答案',p:'答錯兩次後會出現「看答案」。看完答案，還能一步一步回頭看機器怎麼做的。'}],
+rv:[
+{h:'tap',c:'按「上一步」，回頭看機器是怎麼做的',u:'rv',s:rvB('上一步'),i:T=>{T.v=st.rk},w:()=>st.rk<TT.v},
+{h:'tap',c:'再按「下一步」，回到最終答案',u:'rv',s:rvB('下一步'),i:T=>{T.v=st.rk},w:()=>st.rk>TT.v}]};
+const tutEl=x=>typeof x=='function'?x():x&&document.querySelector(x);
+function toast(m){sfx('toast');let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';document.body.append(e)}e.textContent=m;e.className='on';clearTimeout(e._t);e._t=setTimeout(()=>{e.className=''},3200)}
+function tut(id){TT={id,i:0,steps:TUTS[id],n:st.n};if(st.ts)tstop();tutShow()}
+function tutShow(){const T=TT,s=T.steps[T.i];if(!s)return tutEnd(1);if(s.u&&((S.use||{})[s.u]||0)>=2)return tutNext();T.key='';T.miss=0;if(s.i)s.i(T);
+ if(s.m&&st.mode!=s.m)({lab:back,ver:toVer,test:toTest})[s.m]();
+ let e=$('#tut');if(!e){e=document.createElement('div');e.id='tut';document.body.append(e)}e.hidden=false;
+ e.innerHTML=s.h?`<div class='trl'></div><div class='rp'></div><div class='fg'>👆</div><div class='cap'>${s.c||''}</div><div class='sc' hidden></div><button class='tk2' onclick='tutEnd(1)'>跳過教學</button>`
+ :`<div class='sc' hidden></div><div class='tsp'></div><div class='tbb'><button class='tx2' onclick='tutNext()' aria-label='關閉'>✕</button><b>${s.t}</b><p>${s.p}</p><div class='tr'><span></span><button class='tk' onclick='tutEnd(1)'>跳過教學</button></div></div>`;
+ s.h?fgPos():tutPos()}
+function tutNext(){if(!TT)return;sfx('tick');TT.i++;tutShow()}
+function tutEnd(mk){if(!TT)return;if(mk){S.tut=S.tut||[];if(!S.tut.includes(TT.id))S.tut.push(TT.id);saveS()}TT=null;const e=$('#tut');if(e)e.hidden=true;if(st&&!st.done&&!st.ts&&!st.wait&&!$('#game').hidden){st.ts=Date.now();toast('⏱ 教學結束，現在開始計時');const tm=$('#tm');if(tm){tm.classList.add('fl2');setTimeout(()=>tm.classList.remove('fl2'),2500)}}}
+// 目標被固定列（上方標題／下方按鈕列、我的規則）擋住或在畫面外時：提示往下滑／往上滑
+const fixedAnc=e=>{for(;e&&e!==document.body;e=e.parentElement){const p=getComputedStyle(e).position;if(p=='fixed'||p=='sticky')return 1}return 0};
+const scrollInfo=(el,r)=>{const tb=Math.min(innerHeight,...['#bar','#tray','#tools'].map(q=>{const e=$(q);return e&&!e.hidden&&e.offsetHeight>0&&getComputedStyle(e).position=='fixed'?e.getBoundingClientRect().top:innerHeight})),cy=(r.top+r.bottom)/2;return{tb,d:fixedAnc(el)?0:cy>tb-4?1:cy<56?-1:0}};
+const showSc=(sc,si)=>{if(!sc)return;sc.hidden=!si.d;if(!si.d)return;sc.textContent=si.d>0?'往下滑 ↓ 找到目標':'往上滑 ↑ 找到目標';sc.style.top=si.d>0?'auto':'64px';sc.style.bottom=si.d>0?(innerHeight-si.tb+12)+'px':'auto'};
+function tutPos(){const T=TT;if(!T)return;const s=T.steps[T.i];if(!s||s.h)return;const el=tutEl(s.s),r=el&&el.getBoundingClientRect(),sp=$('#tut .tsp'),bb=$('#tut .tbb');if(!sp||!bb)return;
+ const si=r?scrollInfo(el,r):{d:0};showSc($('#tut .sc'),si);
+ if(r&&r.width>4&&r.height>4&&!si.d){const pd=6,below=r.top+r.height/2<innerHeight*.5;Object.assign(sp.style,{left:r.left-pd+'px',top:r.top-pd+'px',width:r.width+2*pd+'px',height:r.height+2*pd+'px',background:'transparent',boxShadow:''});bb.style.transform='translateX(-50%)';bb.style.top=below?Math.min(r.bottom+pd+12,innerHeight-bb.offsetHeight-8)+'px':'auto';bb.style.bottom=below?'auto':Math.max(innerHeight-r.top+pd+12,8)+'px'}
+ else{Object.assign(sp.style,{left:0,top:0,width:'100%',height:'100%',background:'rgba(8,12,22,.62)',boxShadow:'none'});bb.style.transform='translate(-50%,-50%)';bb.style.top='50%';bb.style.bottom='auto'}}
+// 手指動畫：點一下＝手指按下去並出現漣漪；按住滑動＝手指按住從起點滑到終點，留下軌跡；目標在畫面外＝手指上下滑動示範
+function fgPos(){const T=TT;if(!T)return;const s=T.steps[T.i],f=$('#tut .fg'),rp=$('#tut .rp'),tl=$('#tut .trl'),sc=$('#tut .sc');if(!s||!s.h||!f)return;
+ const F=(x,y,sc,o,off)=>({transform:`translate(${x-22}px,${y-6}px) scale(${sc})`,opacity:o,offset:off}),R=(x,y,sc,o,off)=>({transform:`translate(${x-18}px,${y-18}px) scale(${sc})`,opacity:o,offset:off});
+ let kd=s.h,qa=s.h=='drag'?s.a:s.s,qb=s.b,none=false;
+ if(s.h=='ans'){const ge=s.g?s.g():ansG(),pl=ansPlan(st.lv.n,s.exp?s.exp():st.lv.ans,s.cu?s.cu():ans());if(!pl)none=true;else{kd=pl.k;qa=()=>cel(ge,pl.i);qb=()=>cel(ge,pl.j)}}
+ const ea=none?null:tutEl(qa);
+ if(!ea||(s.pre&&!s.pre())){f.style.display=rp.style.display=tl.style.display='none';if(sc)sc.hidden=true;T.key='';if(!s.pre&&s.h!='ans'&&++T.miss>6)tutNext();return}
+ T.miss=0;const ra=ea.getBoundingClientRect(),si=scrollInfo(ea,ra);showSc(sc,si);
+ if(si.d){rp.style.display=tl.style.display='none';f.style.display='';const key='sw'+si.d;if(T.key==key)return;T.key=key;[f,rp,tl].forEach(x=>x.getAnimations().forEach(a=>a.cancel()));const x=innerWidth*.8,y1=innerHeight*(si.d>0?.7:.3),y2=innerHeight*(si.d>0?.42:.58);f.animate([F(x,y1+24,1,0,0),F(x,y1,.88,1,.15),F(x,y1,.88,1,.25),F(x,y2,.88,1,.7),F(x,y2,.88,0,.85),F(x,y2,.88,0,1)],{duration:1800,iterations:Infinity});return}
+ f.style.display=rp.style.display=tl.style.display='';
+ const ax=ra.left+ra.width/2,ay=ra.top+ra.height/2;let bx=ax,by=ay;
+ if(kd=='drag'){const eb=tutEl(qb);if(eb){const rb=eb.getBoundingClientRect();bx=rb.left+rb.width/2;by=rb.top+rb.height/2}}
+ const key=[kd,ax,ay,bx,by].map(x=>typeof x=='number'?Math.round(x):x).join();if(T.key==key)return;T.key=key;
+ [f,rp,tl].forEach(x=>x.getAnimations().forEach(a=>a.cancel()));
+ const dr=kd=='drag',D=dr?2600:1800,t1=dr?.25:.42;
+ f.animate(dr?[F(ax,ay+30,1,0,0),F(ax,ay+30,1,1,.1),F(ax,ay,.88,1,.25),F(ax,ay,.88,1,.32),F(bx,by,.88,1,.75),F(bx,by,.88,1,.82),F(bx,by+30,1,0,1)]:[F(ax,ay+30,1,0,0),F(ax,ay+30,1,1,.2),F(ax,ay,.88,1,.42),F(ax,ay,.88,1,.54),F(ax,ay+30,1,1,.72),F(ax,ay+30,1,0,1)],{duration:D,iterations:Infinity});
+ rp.animate([R(ax,ay,.3,0,0),R(ax,ay,.3,0,t1),R(ax,ay,.5,.8,t1+.02),R(ax,ay,1.5,0,t1+.16),R(ax,ay,1.5,0,1)],{duration:D,iterations:Infinity});
+ if(dr){const L=Math.hypot(bx-ax,by-ay),a=Math.atan2(by-ay,bx-ax),B=k=>`translate(${ax}px,${ay-5}px) rotate(${a}rad) scaleX(${k})`;tl.style.width=L+'px';tl.animate([{transform:B(0),opacity:0,offset:0},{transform:B(0),opacity:.5,offset:.32},{transform:B(1),opacity:.5,offset:.75},{transform:B(1),opacity:0,offset:.9},{transform:B(1),opacity:0,offset:1}],{duration:D,iterations:Infinity})}}
+function tutGo(){if(TT||!st||!$('#dlg').hidden||!$('#cele').hidden||$('#game').hidden)return;const n=st.n,sn=S.tut||[],h=id=>!sn.includes(id);let id=null;
+ if(st.mode=='rv'){if(typeof n=='number'&&h('rv'))id='rv'}
+ else if(!st.done&&typeof n=='number'){if(n===1&&h('basic'))id='basic';else if(n===2&&h('verify')&&st.mode=='lab')id='verify';else if(st.lv.d>1&&h('multi'))id='multi';else if(st.lv.K>1&&h('color'))id='color';else if((S.cx||[]).length>=1&&h('apply')&&st.mode=='test'&&n!==1)id='apply';else if((S.cx||[]).length>=6&&h('tray')&&st.mode!='rv')id='tray';else if(st.wrong>1&&st.mode=='test'&&h('giveup'))id='giveup'}
+ if(id)tut(id)}
+setInterval(()=>{if(TT){if(st.n!==TT.n||$('#game').hidden)return tutEnd(0);const s=TT.steps[TT.i];if(s&&s.w&&s.w())tutNext();else s&&s.h?fgPos():tutPos()}else tutGo()},350);
+const nxtB=n=>{const t=n/10000|0,nid=n+1,l2=LV[nid]=fixIntro(nid,LV[nid]||gen(nid)),c=clearedIn(t),need=t<4?UNL[t+1]-c:0,sub=l2.intro!=null?'✨ 新規則登場':need>0?`再 ${need} 關開放「${TN5[t+1]}」`:t<4&&c==UNL[t+1]?`🔓「${TN5[t+1]}」已開放`:`${l2.d} 道工序 · ${l2.n}×${l2.n}`;return B(`<span>下一關 <span class='ar2'>›</span></span><small>${sub}</small>`,'mv(1)','p nx')};
+// 計時：進關卡就開始；切到背景或離開遊戲畫面會暫停；答對時停止
+const tel=()=>st.el+(st.ts?Date.now()-st.ts:0),tstop=()=>{if(st.ts){st.el+=Date.now()-st.ts;st.ts=0}},fmt=ms=>{const t=Math.round(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')},parT=lv=>Math.round((300+90*(lv.d-1))*(1+(lv.n-5)*.12)*(1+(lv.K-1)*.2)/30)*30;
+setInterval(()=>{const e=$('#tm');if(e&&st&&st.ts!==undefined)e.textContent='⏱ '+fmt(tel())},500);
+document.addEventListener('visibilitychange',()=>{if(!st||st.ts===undefined||st.done)return;document.hidden?tstop():(st.ts||TT||st.wait||(st.ts=Date.now()))});
+const mkSt=(n,lv)=>({n,lv,el:0,ts:Date.now(),mode:'lab',gi:Z(),go:Z(),mid:[],cur:null,used:0,wrong:0,done:0,msg:'',tg:[Z()],fr:null,vq:null,va:null,vr:null,rk:0,rs:null,anim:0,dirty:0,hints:0,ver:0,vok:[],vno:[],vlast:null,lf:null,t0:Date.now(),sl:[],log:lv.ex.map((a,i)=>({a,b:lv.out[i]}))});
+function play(n){sfx('start');const lv=LV[n]=fixIntro(n,LV[n]||gen(n));setN(lv.n);K=lv.K;BR=1;document.body.classList.toggle('kc',K>1);st=mkSt(n,lv);scrollTo(0,0);const pg=loadPrg(n,lv);if(pg)applyPrg(pg);render();if(st.resumed)resumeDlg();else levelNote(n)}
+function mv(k){enter(st.n+k)}
+// 每個模式 = 一組「格子」：實驗台 / 拆解驗證 / 提交答案 / 公佈答案
+function slots(){
+ const{mode,lv}=st,te=lv.te;
+ if(mode=='lab')return[{g:st.gi,ed:1,lb:'你的輸入'},...st.mid.map((g,i)=>({g,ed:1,mm:1,lb:NS[i]})),{g:st.go,o:1,lb:'機器輸出',c:st.lf}];
+ if(mode=='ver')return[{g:st.vq,lb:'隨機題'},{g:st.va,ed:1,o:1,lb:'一條規則的結果',c:st.vr}];
+ if(mode=='rv')return[{g:te,lb:'新題輸入'},{g:st.rs[st.anim?st.rk-1:st.rk],o:1,lb:st.rk?`第 ${st.rk} 步後`:'起點',c:st.rk==lv.d&&!st.anim?'gn':''}];
+ const m=st.tg.length,full=lv.d>1&&m==lv.d;
+ return[{g:te,lb:'新題輸入'},...st.tg.map((g,i)=>({g,ed:1,o:i==m-1,lb:full?NS[i]+(i==m-1?'（答案）':''):i==m-1?'你的答案':'中間圖',c:st.fr&&st.fr[i]}))];
+}
+const TIP={lab:'在左邊畫一個輸入，按「投入機器」看輸出。點下方規則可自動套用。',ver:'選一條規則套用在左邊的題目上，再按「驗證」。點下方規則可自動套用。',test:'替新題畫出輸出。點下方規則可自動套用；多道工序可按「+」拆成步驟。',rv:'機器就是這樣處理新題的，慢慢看。'};
+const sv_=p=>`<svg viewBox='0 0 24 24'>${p}</svg>`;
+const IG={'復原':sv_("<path d='M9 14 4 9l5-5'/><path d='M4 9h10.5a5.5 5.5 0 0 1 0 11H11'/>"),'清空':sv_("<path d='M3 6h18'/><path d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6'/><path d='M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/><path d='M10 11v6M14 11v6'/>"),'隨機':sv_("<rect x='3' y='3' width='18' height='18' rx='3'/><circle cx='8.5' cy='8.5' r='1.2' fill='currentColor'/><circle cx='15.5' cy='8.5' r='1.2' fill='currentColor'/><circle cx='8.5' cy='15.5' r='1.2' fill='currentColor'/><circle cx='15.5' cy='15.5' r='1.2' fill='currentColor'/><circle cx='12' cy='12' r='1.2' fill='currentColor'/>"),'儲存步驟':sv_("<path d='M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z'/><path d='M17 21v-8H7v8M7 3v5h8'/>"),'收回步驟':sv_("<path d='M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7'/>"),'看答案':sv_("<path d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'/><circle cx='12' cy='12' r='3'/>")};IG['換一題']=IG['隨機'];
+const gh=(t,f)=>IG[t]?`<button class='gh gi' aria-label='${t}' title='${t}' onclick='${f}'>${IG[t]}</button>`:`<button class='gh' onclick='${f}'>${t}</button>`;
+function render(pop){
+ const{lv,mode,n}=st;setN(lv.n);K=lv.K;const d=lv.d,sl=st.sl=slots(),R=mode=='rv',dt=Math.ceil(lv.dif/2);
+ document.body.classList.toggle('bz',!!st.anim);
+ $('#lv').innerHTML=`<b>${typeof n=='string'?(n[0]=='c'?'自訂模式':'今日挑戰'):`${TN5[n/10000|0]}　第 ${n%10000} 關`}</b><small><span id='tm'>⏱ ${fmt(tel())}</span>　${d} 道工序　${lv.n}×${lv.n}${lv.K>1?'　'+lv.K+' 色':''}　難度 ${'●'.repeat(dt)}${'○'.repeat(5-dt)}${SV[n]?'　'+'★'.repeat(SV[n]):''}</small>`;
+ $('#hb').innerHTML=IC.bulb;$('#hb').disabled=R;
+ $('#seg').innerHTML=R?`<div class='pill'>規則拆解</div>`:`<div class='seg3'>${[['lab','實驗','back()'],['ver','驗證','toVer()'],['test','作答','toTest()']].map(([m,t,f])=>`<button class='${mode==m?'on':''}' onclick='${f}'>${t}</button>`).join('')}</div>`;
+ $('#tip').textContent=TIP[mode];
+ const plus=f=>`<button class='pl' onclick='${f}' aria-label='加入步驟格'>+</button>`,mc=`<div id='mc' class='mc'>${R?st.rk+'/'+d:'?'}</div>`;
+ const ctr=mode=='test'?(d>1?(st.tg.length<d?plus('addStep()'):''):mc):mode=='lab'?(st.mid.length?'':mc+(d>1&&(st.go.some(v=>v)||st.cur!=null)?plus('addMid()'):'')):mc;
+ const at_=mode=='test'&&d>1?sl.length-1:1;
+ $('#lab').style.setProperty('--gw',lv.n>5?(sl.length>2?'min(38vw,160px)':'min(58vw,250px)'):(sl.length>2?'min(36vw,150px)':'min(34vw,150px)'));
+ $('#lab').innerHTML=sl.map((s,k)=>(k?(k==at_&&ctr?`<div class='ctr'>${ctr}</div>`:`<div class='ar'>›</div>`):'')+`<div class='gw${s.mm?' mm':''}'><small>${s.lb}${s.ed&&st.mode!='ver'&&s.g.some(v=>v)?`<button class='gx' onclick='clrK(${k})' aria-label='清除這一格'>✕</button>`:''}</small><div class='g${s.o?' o':''}${s.c?' '+s.c:''}' data-k='${k}' style='--n:${lv.n}'>${cellsH(s.g,pop&&s.o)}</div></div>`).join('');
+ const tl=(l,r)=>`<div class='tl'><div class='lf'>${K>1?brushH():''}<small>${l}</small></div><span>${r}</span></div>`,sv=mode=='lab'&&st.cur!=null&&st.mid.some(g=>g.some(v=>v));
+ $('#tools').innerHTML=R?'':mode=='lab'?tl(`實驗次數 ${'◆'.repeat(lv.B-st.used)}${'◇'.repeat(st.used)}`,(sv?gh('儲存步驟','saveMid()'):'')+gh('復原','undo()')+gh('清空','clr()')+gh('隨機','rnd()'))
+ :mode=='ver'?tl(`已確認 ${st.vok.length} 條規則`,gh('復原','undo()')+gh('清空','clr()')+gh('換一題','newq()'))
+ :tl(st.tg.length>1?`共 ${st.tg.length} 格`:'',gh('復原','undo()')+gh('清空','clr()')+(st.tg.length>1?gh('收回步驟','rm()'):'')+(st.wrong>1?gh('看答案','giveup()'):''));
+ $('#bar').innerHTML=R?B('‹ 上一步','rv(-1)','',st.rk&&!st.anim?'':' disabled')+B('下一步 ›','rv(1)','p',st.rk<d&&!st.anim?'':' disabled')+(typeof n=='number'?(SV[n]?nxtB(n):B('下一關','mv(1)','',' disabled')):n[0]=='c'?B(`<span>下一題 <span class='ar2'>›</span></span><small>${cuDesc(lv)}</small>`,'cuNext()','p nx')+B('回首頁','go(0)'):(st.done==1?B('分享結果','share()'):'')+B('回首頁','go(0)'))
+ :mode=='ver'?B('驗證','ver()','p w'):mode=='test'?B('提交答案','sub()','p w'):B(`投入機器（剩 ${lv.B-st.used} 次）`,'fire()','p w',st.used>=lv.B?' disabled':'');
+ const o=lv.rule[st.rk-1];
+ $('#res').innerHTML=hintH()+st.msg+(R?(st.rk?`<div class='sd'><b>第 ${st.rk} 步：${OPS[o][0]}</b><br><small>${DS[o]}</small></div>`:`<div class='sd'><small>按「下一步」，看機器依序做了什麼。</small></div>`)+(st.rk==d&&!st.anim?`<div class='sd'><small>規則：${desc(lv.rule)}${d>1?'<br>按「上一步」，回頭看機器一步一步做了什麼。':''}</small></div>`:''):'');
+ $('#log').innerHTML=st.log.map((p,i)=>`<div class='p2${p.x?' x':''}${p.g?' gn':''}${p.mid?' sv':''}' onclick='pick(${i})'>${mini(p.a)}<b>›</b>${mini(p.b)}</div>`).join('');
+ tray();$('#tray').hidden=R||$('#game').hidden;fixTh();savePrg();
+}
+// ---------- 實驗台 ----------
+function fire(){use('fire');
+ const{lv}=st;if(st.used>=lv.B)return;
+ if(!st.gi.some(v=>v)){st.msg='先在左邊點出一些格子再投入';return render()}
+ const o=run(lv.rule,st.gi);st.go=o;st.used++;st.log.push({a:st.gi.slice(),b:o,x:1});st.cur=st.log.length-1;st.mid=[];guardQ();
+ st.msg=st.used>=lv.B?'實驗次數用完了，按「我知道規則了」開始挑戰。':'';render(1);sfx('fire');setTimeout(()=>sfx('pop'),380);
+ const m=$('#mc');if(m){m.classList.add('run');setTimeout(()=>m.classList.remove('run'),500)}buzz(15);
+}
+function pick(i){use('log');
+ const p=st.log[i];
+ if(st.mode=='ver'){st.vq=p.a.slice();st.va=Z();st.vr=null;st.msg='';render()}
+ else if(st.mode=='lab'){st.gi=p.a.slice();st.go=p.b.slice();st.mid=(p.mid||[]).map(g=>g.slice());st.cur=i;st.msg='';render()}
+}
+// ===== 復原／單格清除／使用紀錄（教學用：玩家真的用過兩次以上，就自動跳過該步教學）=====
+const use=k=>{if(TT)return;S.use=S.use||{};S.use[k]=(S.use[k]||0)+1;saveS()};
+const snap=()=>{const u=st.uh=st.uh||[];u.push({m:st.mode,gi:st.gi.slice(),go:st.go.slice(),mid:st.mid.map(g=>g.slice()),tg:st.tg.map(g=>g.slice()),va:st.va?st.va.slice():null,vr:st.vr,cur:st.cur});if(u.length>60)u.shift()};
+function undo0(){const u=st.uh||[];let i=u.length-1;while(i>=0&&u[i].m!=st.mode)i--;if(i<0)return toast('沒有可以復原的動作了');const x=u.splice(i,1)[0];Object.assign(st,{gi:x.gi,go:x.go,mid:x.mid,tg:x.tg,va:x.va||st.va,vr:x.va?x.vr:st.vr,cur:x.cur,fr:null,msg:''});use('undo');sfx('undo');render()}
+function clrK(k){snap();sfx('clear');const m=st.mode;if(m=='lab'){if(k==0){st.gi=Z();st.go=Z();st.mid=[];st.cur=null}else st.mid[k-1]=Z()}else if(m=='ver'){st.va=Z();st.vr=null}else{st.tg[k-1]=Z();st.fr=null}st.msg='';use('clrk');render()}
+// ===== end =====
+function guardQ(){const lv=st.lv;if(!st.log.some(p=>ham(p.a,lv.te)<=2))return;const te=rerollQ(lv,[lv.te,...(lv.ex||[]),...st.log.map(p=>p.a)]);if(!te)return;lv.te=te;lv.ans=run(lv.rule,te);st.tg=st.tg.map(Z);st.fr=null;toast('題目和你做過的實驗太像了，已換成新的圖形')}
+const fixTh=()=>{const t=$('#tray');document.documentElement.style.setProperty('--th',(!t||t.hidden?0:t.offsetHeight)+'px')};addEventListener('resize',fixTh);
+function syncX(){document.querySelectorAll('#lab .g[data-k]').forEach(g=>{const sl=st.sl[+g.dataset.k];if(!sl||!sl.ed||st.mode=='ver')return;const has=sl.g.some(v=>v),sm=g.parentNode.querySelector(':scope>small'),b=sm&&sm.querySelector('.gx');if(has&&!b&&sm)sm.insertAdjacentHTML('beforeend',`<button class='gx' onclick='clrK(${g.dataset.k})' aria-label='清除這一格'>✕</button>`);else if(!has&&b)b.remove()})}
+const gEl=k=>document.querySelector(`#lab .g[data-k="${k}"]`);
+function scrollThen(el,fn){if(!el)return fn();const r=el.getBoundingClientRect(),si=scrollInfo(el,r);if(!si.d)return fn();
+ let done=0,tm;const ev=['pointerdown','touchstart','wheel','keydown'];
+ const fin=c=>{if(done)return;done=1;clearTimeout(tm);ev.forEach(e=>removeEventListener(e,cx,true));removeEventListener('scroll',os);if(c)scrollTo({top:scrollY});fn()},cx=()=>fin(1),os=()=>{clearTimeout(tm);tm=setTimeout(()=>fin(0),130)};
+ ev.forEach(e=>addEventListener(e,cx,{capture:true,passive:true}));addEventListener('scroll',os,{passive:true});
+ scrollTo({top:scrollY+r.top+r.height/2-(56+(si.tb-56)/2),behavior:'smooth'});tm=setTimeout(()=>fin(0),1300)}
+function rnd(){scrollThen(gEl(0),rnd0)}
+function clr(){scrollThen(gEl(st.mode=='lab'?0:st.mode=='ver'?1:Math.max(1,1+st.tg.findIndex(g=>g.some(v=>v)))),clr0)}
+function undo(){const u=st.uh||[];let i=u.length-1;while(i>=0&&u[i].m!=st.mode)i--;let t=0;if(i>=0){const x=u[i],lb=st.mode=='lab',cu=lb?[st.gi,...st.mid]:st.mode=='ver'?[null,st.va]:[null,...st.tg],od=lb?[x.gi,...x.mid]:st.mode=='ver'?[null,x.va]:[null,...x.tg];t=cu.findIndex((g,k)=>g&&(od[k]?ham(g,od[k])>0:g.some(v=>v)));if(t<0)t=0}scrollThen(gEl(t),undo0)}
+// ===== 中途自動存檔：每次畫面更新後存（離開、切到背景時立刻存），再進同一關就接續 =====
+let PT=0;
+const prgOK=()=>st&&!(typeof st.n=='string'&&st.n[0]=='c')&&!st.done&&!$('#game').hidden&&(st.used>0||st.wrong>0||st.hints>0||st.gi.some(v=>v)||st.tg.some(g=>g.some(v=>v))||st.mid.some(g=>g.some(v=>v))||(st.va&&st.va.some(v=>v))||st.log.length>st.lv.ex.length);
+function savePrg(now){clearTimeout(PT);const f=()=>{try{if(!prgOK())return;const P=jget(uk('bbp'),{}),l=st.lv;P[st.n]={t:Date.now(),sig:l.rule.join(),gn:l.n,el:Math.round(tel()),mode:st.mode,gi:st.gi,go:st.go,mid:st.mid,cur:st.cur,used:st.used,wrong:st.wrong,tg:st.tg,vq:st.vq,va:st.va,vr:st.vr,hints:st.hints,hs:st.hs,ver:st.ver,vok:st.vok,vno:st.vno,log:st.log,te:l.te,ans:l.ans};Object.keys(P).sort((a,b)=>P[b].t-P[a].t).slice(8).forEach(k=>delete P[k]);jset(uk('bbp'),P)}catch(e){}};now?f():PT=setTimeout(f,350)}
+function loadPrg(n,lv){try{const p=jget(uk('bbp'),{})[n],m=lv.n*lv.n,ok=a=>Array.isArray(a)&&a.length==m;if(!p||p.sig!=lv.rule.join()||p.gn!=lv.n||![p.gi,p.go,...(p.tg||[])].every(ok))return null;return p}catch(e){return null}}
+function applyPrg(p){const lv=st.lv;if(p.te&&p.ans){lv.te=p.te;lv.ans=p.ans}Object.assign(st,{mode:p.mode,gi:p.gi,go:p.go,mid:p.mid||[],cur:p.cur,used:p.used,wrong:p.wrong,tg:p.tg,vq:p.vq,va:p.va,vr:p.vr,hints:p.hints,hs:p.hs||{},ver:p.ver,vok:p.vok||[],vno:p.vno||[],log:p.log||st.log,el:p.el,ts:0,wait:1,resumed:1})}
+function clrPrg(){try{const P=jget(uk('bbp'),{});delete P[st.n];jset(uk('bbp'),P)}catch(e){}}
+function resumeDlg(){st.ts=0;st.wait=1;dlg(`<div class='dc'><div class='dh'>接續上次的進度</div><p>已回到你離開時的樣子：用時 <b>${fmt(st.el)}</b>，實驗 <b>${st.used}</b> 次。</p><div class='db'><button onclick='restartLv()'>重新開始</button><button class='p' onclick='resumeGo()'>繼續</button></div></div>`)}
+function resumeGo(){closeDlg();st.wait=0;st.ts=Date.now();levelNote(st.n)}
+function restartLv(){const n=st.n;clrPrg();closeDlg();play(n)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)savePrg(1)});addEventListener('pagehide',()=>savePrg(1));
+function rnd0(){snap();use('rnd');sfx('dice');st.gi=rg(Math.random,.35);st.go=Z();st.mid=[];st.cur=null;st.msg='';render()}
+function clr0(){snap();use('clr');sfx('clear');const m=st.mode;if(m=='lab'){st.gi=Z();st.go=Z();st.mid=[];st.cur=null}else if(m=='ver'){st.va=Z();st.vr=null}else{st.tg=st.tg.map(Z);st.fr=null}st.msg='';render()}
+function back(){st.mode='lab';st.msg='';render()}
+function addMid(){snap();use('mid');sfx('step');st.mid=Array.from({length:st.lv.d-1},Z);st.msg='';render()}
+function saveMid(){use('save');sfx('save');st.log[st.cur].mid=st.mid.map(g=>g.slice());st.msg='<small>已儲存中間步驟，之後點這筆已知資料就會帶回來。</small>';render()}
+// ---------- 拆解驗證：隨機題 + 套用「一條」規則，順序不拘 ----------
+function newq(){use('newq');
+ const O=[...new Set(st.lv.rule)];let q;
+ for(let t=0;t<50;t++){q=rg(Math.random,.3+Math.random()*.2);if(q.filter(v=>v).length>=5&&O.every(o=>{const r=OPS[o][1](q);return r.some(v=>v)&&key(r)!=key(q)}))break}
+ st.vq=q;st.va=Z();st.vr=null;st.msg='';render();
+}
+function toVer(){use('ver');st.mode='ver';if(st.vq){st.msg='';render()}else newq()}
+function ver(){use('verify');
+ const a=st.vq,b=st.va;
+ if(!b.some(v=>v)){st.msg='先在右邊畫出結果';return render()}
+ st.ver++;if(st.vlast!=null&&key(OPS[st.vlast][1](a))!=key(b))st.vlast=null;const hit=[...new Set(st.lv.rule)].filter(o=>key(OPS[o][1](a))==key(b)),ok=hit.length>0;if(ok){celebrate(disc(hit));hit.forEach(o=>st.vok.includes(o)||st.vok.push(o))}else if(st.vlast!=null&&!st.vno.includes(st.vlast))st.vno.push(st.vlast);
+ st.vr=ok?'gn':'rd';
+ if(ok&&!st.log.some(p=>key(p.a)==key(a)&&key(p.b)==key(b)))st.log.push({a:a.slice(),b:b.slice(),g:1});
+ st.msg=ok?'<b class="ok">✔ 這是機器裡的其中一條規則</b><br><small>已記進「已知資料」。按「換一題」驗證下一條。</small>':'<b>✘ 機器裡沒有這條規則</b><br><small>檢查一下結果，或換一種規則試試。</small>';
+ buzz(ok?20:[30,30,30]);render();
+}
+// ---------- 提交答案：按一下「+」加滿步驟格 ----------
+function toTest(){use('test');st.mode='test';st.msg='';guardQ();render()}
+function addStep(){snap();use('mid');sfx('step');while(st.tg.length<st.lv.d)st.tg.splice(st.tg.length-1,0,Z());st.fr=null;st.msg='';render()}
+function rm(){snap();use('rm');sfx('unstep');st.tg=[st.tg[st.tg.length-1]];st.fr=null;st.msg='';render()}
+// 綠：這一步對（任何有效的規則順序都算）；黃：規則對了但步驟不對；紅：都不對（空白或照抄也算不對）
+function frames(){
+ const{lv,tg}=st,Q=lv.te,O=[...new Set(lv.rule)];
+ const V=perms(lv.rule).map(p=>{let g=Q;return p.map(o=>g=OPS[o][1](g))}).filter(s=>key(s[s.length-1])==key(lv.ans));
+ return tg.map((g,i)=>{const k=key(g),prev=i?tg[i-1]:Q;
+  if(V.some(s=>key(s[i])==k))return'gn';
+  if(!g.some(v=>v)||k==key(prev))return'rd';
+  return O.some(o=>key(OPS[o][1](prev))==k)||V.some(s=>s.some(x=>key(x)==k))?'yl':'rd'});
+}
+function sub(){use('sub');
+ const{lv}=st,m=st.tg.length,full=lv.d>1&&m==lv.d;
+ if(key(st.tg[m-1])==key(lv.ans)){
+  tstop();const sec=tel()/1000,pt=parT(lv),s=1+((sec<=pt*2&&!st.hints)||(sec<=pt&&st.hints)?1:0)+(sec<=pt&&!st.hints?1:0);logRun(1,s);const nw=disc(lv.rule);
+  const cuS=typeof st.n=='string'&&st.n[0]=='c',was=cuS?0:SV[st.n]||0;if(!cuS){SV[st.n]=Math.max(was,s);saveSV();}
+  st.done=1;st.msg=`<b class="ok">答對了　${'★'.repeat(s)}${'☆'.repeat(3-s)}</b><br><small>用時 ${fmt(sec*1000)}　（${st.hints?'用過提示，':''}${fmt(pt*1000)} 內${st.hints?'最高 2 顆星':'沒用提示拿 3 顆星'}）</small>`;buzz(30);clrPrg();startRv();winDlg(s,sec,pt,nw,was);
+ }else{
+  st.wrong++;st.fr=full?frames():st.tg.map((g,i)=>i==m-1?'rd':'');
+  st.msg=`<b>答案不對</b><br><small>${full?'綠框✓：這一步對了。黃框△：規則對了，但步驟不對。紅框✗：這一步不對。':lv.d>1?'按「+」加滿步驟格，再提交，就能看到每一步對不對。':'回實驗室多做幾次實驗，或換個猜想。'}${st.wrong>1?'也可以直接看答案。':''}</small>`;buzz([40,40,40]);
+ }
+ render();
+}
+// ---------- 公佈答案：在實驗台上一步一步看，每條規則有自己的動畫 ----------
+function startRv(){let g=st.lv.te;st.rs=[g,...st.lv.rule.map(o=>g=OPS[o][1](g))];st.mode='rv';st.rk=st.lv.d}
+function giveup(){sfx('sad');logRun(0,0);st.done=2;tstop();clrPrg();if(typeof st.n=='number'){SV[st.n]=Math.max(SV[st.n]||0,.5);saveSV();}st.msg='<small>已公佈答案。這一關算通關，但沒有星星。</small>';startRv();render()}
+function rv(k){use('rv');
+ if(st.anim)return;
+ const n=Math.max(0,Math.min(st.lv.d,st.rk+k));if(n==st.rk)return;
+ st.rk=n;buzz(10);
+ if(k>0&&S.anim&&!matchMedia('(prefers-reduced-motion:reduce)').matches){st.anim=1;render();let e=900;try{e=fx(st.lv.rule[n-1],st.rs[n-1],st.rs[n])}catch(x){}setTimeout(()=>{st.anim=0;render()},e+80)}
+ else render(1);
+}
+function fx(o,a,b,g0){
+ const N=Math.round(Math.sqrt(a.length)),g=g0||$('#lab .o'),C=[...g.children],P=C[1].offsetLeft-C[0].offsetLeft,Q=C[5].offsetTop-C[0].offsetTop,AC=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim();
+ const W=(e,k,t)=>e.animate(k,{duration:400,fill:'both',easing:'ease-in-out',...t}),X=i=>i%N,Y=i=>i/N|0;
+ let CL=null,BK=0;const sp=i=>{const e=C[i],s=e.cloneNode(),pd=parseFloat(getComputedStyle(g).paddingLeft)||0;if(!CL){CL=document.createElement('div');CL.style.cssText=`position:absolute;inset:${pd}px;overflow:hidden;pointer-events:none`;g.append(CL)}s.style.cssText=`position:absolute;margin:0;left:${e.offsetLeft-pd}px;top:${e.offsetTop-pd}px;width:${e.offsetWidth}px;height:${e.offsetHeight}px`;CL.append(s);return s};const cc=v=>v?(K>1||a.some(x=>x>1)?'on c'+v:'on'):'',fade=(i,d,du)=>{const e=C[i],cf=getComputedStyle(e).backgroundColor,cl=e.className;e.className=cc(b[i]);const ct=getComputedStyle(e).backgroundColor;e.className=cl;if(cf!=ct)W(e,[{backgroundColor:cf},{backgroundColor:ct}],{duration:du||800,delay:d||0})};const brk=(i,d)=>{const e=C[i],s=e.cloneNode();s.style.cssText=`position:absolute;margin:0;z-index:5;left:${e.offsetLeft}px;top:${e.offsetTop}px;width:${e.offsetWidth}px;height:${e.offsetHeight}px`;g.append(s);g.style.overflow='visible';W(s,[{transform:'none',opacity:1},{transform:'translate(30%,-120%) rotate(220deg) scale(.1)',opacity:0}],{duration:420,delay:d});setTimeout(()=>{e.className=''},d);BK=Math.max(BK,d+480);clearTimeout(g._ov);g._ov=setTimeout(()=>{g.style.overflow=''},BK+60)};
+ const ring=(e,t,d)=>W(e,[{boxShadow:'0 0 0 0 transparent'},{boxShadow:`0 0 0 4px ${AC}`,offset:.3},{boxShadow:`0 0 0 4px ${AC}`,offset:.7},{boxShadow:'0 0 0 0 transparent'}],{duration:t,delay:d});
+ const tr=(x,y,r)=>`translate(${x}px,${y}px)${r||''}`,pp=e=>W(e,[{transform:'scale(.2)'},{transform:'scale(1)'}],{duration:300});
+ const lit=[],gone=[],born=[];a.forEach((v,i)=>{if(v)lit.push(i);if(v&&!b[i])gone.push(i);if(!v&&b[i])born.push(i)});
+ let end=900;
+ if(MSK.has(o)){const kp=OPS[o][1](Array(N*N).fill(1));C.forEach((e,i)=>{if(kp[i]){const l=sp(i);l.className='';Object.assign(l.style,{background:'transparent',border:'1.5px solid rgba(128,128,128,.7)',boxSizing:'border-box'});W(l,[{opacity:0},{opacity:.7,offset:.25},{opacity:.7,offset:.75},{opacity:0}],{duration:1400})}else if(a[i])brk(i,300)});end=1450}
+ else if(RGA[o]){const[rk,cw]=RGA[o],R=ringOf(rk,N),n=R.length,stp=n/4;R.forEach((f,j)=>{if(!a[f]||!n)return;const s=sp(f);C[f].classList.remove('on');const fr=[];for(let i=0;i<=stp;i++){const t=R[((cw?j+i:j-i)%n+n)%n];fr.push({transform:tr((X(t)-X(f))*P,(Y(t)-Y(f))*Q)})}W(s,fr,{duration:1000,easing:'ease-in-out'})});end=1100}
+ else if(COL.has(o)){a.forEach((v,i)=>{if(v&&!b[i])brk(i,0);else if(v!=b[i])fade(i,0,800)});end=950}
+ else if(MV[o]){const st=o>=62&&o<=69||o==16||o==17,fl=FLP[o];mvOf(o,a).forEach(([f,dx,dy,k])=>{const x=X(f),y=Y(f),nx=((x+dx)%N+N)%N,ny=((y+dy)%N+N)%N,wr=nx!=x+dx||ny!=y+dy,s=sp(f),s2=wr?sp(f):null;if(!k)C[f].classList.remove('on');W(s,[{transform:fl?`perspective(500px) translate(0px,0px) rotate${fl}(0deg)`:'none'},{transform:fl?`perspective(500px) translate(${dx*P}px,${dy*Q}px) rotate${fl}(180deg)`:tr(dx*P,dy*Q)}],{duration:800});if(s2)W(s2,[{transform:tr((nx-x-dx)*P,(ny-y-dy)*Q)},{transform:tr((nx-x)*P,(ny-y)*Q)}],{duration:800});const op=k?.85:1;[s,s2].forEach(c=>{if(!c)return;if(st)W(c,[{opacity:op},{opacity:op,offset:.6},{opacity:0}],{duration:800});else if(k)c.style.opacity=.85})});if(st)a.forEach((v,i)=>{if(v!=b[i])fade(i,450,400)});end=st?1000:900}else if(o<4){ // 平移：亮格滑一格，滑出去的從另一邊回來
+  const[dx,dy]=[[1,0],[-1,0],[0,1],[0,-1]][o];
+  lit.forEach(i=>{const x=X(i),y=Y(i),nx=(x+dx+N)%N,ny=(y+dy+N)%N,wr=x+dx!=nx||y+dy!=ny,s=sp(i),s2=wr?sp(i):null;C[i].classList.remove('on');
+   W(s,[{transform:'none'},{transform:tr(dx*P,dy*Q)}],{duration:700});
+   if(s2)W(s2,[{transform:tr((nx-x-dx)*P,(ny-y-dy)*Q)},{transform:tr((nx-x)*P,(ny-y)*Q)}],{duration:700})});
+  end=800;
+ }else if(o==4||o==5){ // 鏡射：每一欄（或每一列）依序翻轉 180°，有一點時間差
+  const v=o==5,ax=v?'X':'Y';
+  C.forEach((e,i)=>{const x=X(i),y=Y(i);
+   W(e,[{transform:`perspective(500px) translate(0px,0px) rotate${ax}(0deg)`},{transform:`perspective(500px) translate(${v?0:(N-1-2*x)*P}px,${v?(N-1-2*y)*Q:0}px) rotate${ax}(180deg)`}],{duration:600,delay:(v?x:y)*90})});
+  end=1000;
+ }else if(o==6){W(g,[{transform:'rotate(0deg)'},{transform:'rotate(90deg)'}],{duration:900});end=950}
+ else if(o==7){W(g,[{transform:'perspective(700px) rotate3d(1,1,0,0deg)'},{transform:'perspective(700px) rotate3d(1,1,0,180deg)'}],{duration:1000});end=1050}
+ else if(o==8){ // 反相：每格翻面，從左上到右下像波浪
+  C.forEach((e,i)=>{const cf=getComputedStyle(e).backgroundColor,cl=e.className;e.className=b[i]?'on':'';const ct=getComputedStyle(e).backgroundColor;e.className=cl;W(e,[{backgroundColor:cf},{backgroundColor:ct}],{duration:800})});
+  end=900;
+ }else if(o<13){ // 重力：亮格像積木掉下去，最靠近地面的先動
+  const d=o-9;end=600;
+  mapG(a,d).forEach(([f,t])=>{const s=sp(f);C[f].classList.remove('on');
+   const k=Math.abs(X(t)-X(f))+Math.abs(Y(t)-Y(f)),dl=[N-1-Y(f),Y(f),X(f),N-1-X(f)][d]*70;
+   W(s,[{transform:'none'},{transform:tr((X(t)-X(f))*P,(Y(t)-Y(f))*Q)}],{duration:300+k*120,delay:dl,easing:'cubic-bezier(.5,0,1,.6)'});end=Math.max(end,300+k*120+dl+100)});
+ }else if(o==13||o==35){ // 擴張：亮格先發光，四周再長出新格
+  lit.forEach(i=>ring(C[i],500,0));
+  born.forEach(i=>{C[i].className='on'+(K>1?' c'+b[i]:'');W(C[i],[{transform:'scale(0)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:400,delay:450})});
+  end=950;
+ }else if(o==14||o==34||o==36){ // 收縮：沒被四面包住的亮格發光後縮小消失
+  (gone.length?gone:lit).forEach(i=>ring(C[i],500,0));
+  gone.forEach(i=>brk(i,500));
+  end=950;
+ }else if(o==15){ // 輪廓：被包住的那格，先亮起它四周的 4 格，再把中間那格踢出去
+  gone.forEach((c,k)=>{[c-1,c+1,c-N,c+N].forEach(n=>ring(C[n],750,k*300));
+   brk(c,k*300+470)});
+  if(!gone.length)lit.forEach(i=>ring(C[i],500,0));
+  end=gone.length*300+950;
+ }else if(o<18){ // 對稱補完：每個亮格派出分身，翻過對稱軸落到鏡像位置
+  lit.forEach(i=>{const x=X(i),y=Y(i),j=o==16?y*N+N-1-x:(N-1-y)*N+x;if(j==i)return;
+   W(sp(i),[{transform:'none'},{transform:tr((X(j)-x)*P,(Y(j)-y)*Q,o==16?' rotateY(180deg)':' rotateX(180deg)')}],{duration:800,delay:Math.abs(2*(o==16?x:y)-N+1)*60})});
+  end=1200;
+ }else if(o==19){W(g,[{transform:'rotate(0deg)'},{transform:'rotate(-90deg)'}],{duration:900});end=950;
+ }else if(o==20||o==46||o==47){ // 依亮格數排欄／橫列、只留最多的一欄：先堆成長條圖，再排序（或挑最高的），最後回到原本的高度
+  const cl=o!=46,U=u=>lit.filter(i=>(cl?X(i):Y(i))==u),cnt=Array.from({length:N},(_,u)=>U(u).length),od=[...cnt.keys()].sort((p,q)=>cnt[p]-cnt[q]||p-q),mx=cnt.indexOf(Math.max(...cnt)),eo='ease-in-out';
+  for(let u=0;u<N;u++){const cs=U(u),k=cs.length;cs.forEach((i,j)=>{const s=sp(i);C[i].classList.remove('on');
+   const bx=cl?0:(j-X(i))*P,by=cl?(N-k+j-Y(i))*Q:0,T1=tr(bx,by);
+   if(o==47)W(s,[{transform:'none',easing:eo},{transform:T1,offset:.3},{transform:T1,offset:.65,easing:eo},u==mx?{transform:'none'}:{transform:T1+' scale(.2)',opacity:0}],{duration:1600,easing:'linear'});
+   else{const sh=(od.indexOf(u)-u)*(cl?P:Q),dx=cl?sh:0,dy=cl?0:sh;W(s,[{transform:'none',easing:eo},{transform:T1,offset:.28,easing:eo},{transform:tr(bx+dx,by+dy),offset:.66,easing:eo},{transform:tr(dx,dy)}],{duration:1900,easing:'linear'})}})}
+  end=o==47?1700:2000;
+ }else if(o==21){ // 整列塗滿：亮格先發光，同一列的空格由近到遠亮起
+  lit.forEach(i=>ring(C[i],500,0));
+  born.forEach(i=>{C[i].classList.add('on');const d0=Math.min(...lit.filter(j=>Y(j)==Y(i)).map(j=>Math.abs(X(j)-X(i))));W(C[i],[{transform:'scale(0)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:350,delay:400+d0*120})});end=1300;
+ }else if(o==25){ // 外圈轉動：外圈的格子沿邊框走一格
+  const R_=[];for(let x=0;x<N;x++)R_.push(x);for(let y=1;y<N;y++)R_.push(y*N+N-1);for(let x=N-2;x>=0;x--)R_.push((N-1)*N+x);for(let y=N-2;y>0;y--)R_.push(y*N);
+  R_.forEach((f,j)=>{if(!a[f])return;const t=R_[(j+1)%R_.length],s=sp(f);C[f].classList.remove('on');W(s,[{transform:'none'},{transform:tr((X(t)-X(f))*P,(Y(t)-Y(f))*Q)}],{duration:700})});end=800;
+ }else if(o==26||o==37){ // 錯位／殘影：每一列依序往右滑
+  const sl=(i,dx,kp)=>{const x=X(i),nx=(x+dx)%N,wr=x+dx!=nx,s=sp(i),s2=wr?sp(i):null;if(!kp)C[i].classList.remove('on');W(s,[{transform:'none'},{transform:tr(dx*P,0)}],{duration:700});if(s2)W(s2,[{transform:tr((nx-x-dx)*P,0)},{transform:tr((nx-x)*P,0)}],{duration:700})};
+  lit.forEach(i=>sl(i,o==26?Y(i):1,o==37));end=800;
+ }else if(SNK[o]){const[rw,pr]=SNK[o],ax=rw?'Y':'X';C.forEach((e,i)=>{const x=X(i),y=Y(i),u=rw?y:x;if(u%2!=pr)return;W(e,[{transform:`perspective(500px) translate(0px,0px) rotate${ax}(0deg)`},{transform:`perspective(500px) translate(${rw?(N-1-2*x)*P:0}px,${rw?0:(N-1-2*y)*Q}px) rotate${ax}(180deg)`}],{duration:600,delay:u*90})});end=1000
+ }else if(o==27){ // 蛇形翻轉：第 2、4… 列左右翻轉
+  C.forEach((e,i)=>{const x=X(i),y=Y(i);if(y%2)W(e,[{transform:'perspective(500px) translate(0px,0px) rotateY(0deg)'},{transform:`perspective(500px) translate(${(N-1-2*x)*P}px,0px) rotateY(180deg)`}],{duration:600,delay:y*90})});end=1000;
+ }else if(o==28){ // 對折覆蓋：上半部翻過去蓋住下半部
+  const h=(N+1)>>1;
+  lit.forEach(i=>{if(Y(i)>=h)brk(i,0);else if(Y(i)<N-h)W(sp(i),[{transform:'none'},{transform:tr(0,(N-1-2*Y(i))*Q,' rotateX(180deg)')}],{duration:800,delay:300})});end=1300;
+ }else if(o==29){W(g,[{transform:'perspective(700px) rotate3d(1,-1,0,0deg)'},{transform:'perspective(700px) rotate3d(1,-1,0,180deg)'}],{duration:1000});end=1050;
+ }else if(o==30){W(g,[{transform:'rotate(0deg)'},{transform:'rotate(180deg)'}],{duration:900});end=950;
+ }else if(o==33){ // 拖影：光束由左往右掃
+  lit.forEach(i=>ring(C[i],400,0));
+  born.forEach(i=>{const x=X(i),y=Y(i);let d0=1;while(x-d0>=0&&!a[y*N+x-d0])d0++;C[i].className='on'+(K>1||b[i]>1?' c'+b[i]:'');W(C[i],[{transform:'scale(0)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:300,delay:300+d0*110})});end=1300;
+ }else if(o==31){ // 填洞：從邊界灌水，灌不到的空格被填滿
+  const dist=Array(M).fill(-1),q=[],add=(i,d0)=>{if(!a[i]&&dist[i]<0){dist[i]=d0;q.push(i)}};
+  for(let i=0;i<N;i++){add(i,0);add((N-1)*N+i,0);add(i*N,0);add(i*N+N-1,0)}
+  for(let h=0;h<q.length;h++){const i=q[h],x=X(i),y=Y(i),d0=dist[i]+1;if(x>0)add(i-1,d0);if(x<N-1)add(i+1,d0);if(y>0)add(i-N,d0);if(y<N-1)add(i+N,d0)}
+  let mxd=0;q.forEach(i=>{mxd=Math.max(mxd,dist[i]);W(C[i],[{boxShadow:'inset 0 0 0 99px rgba(76,141,255,0)'},{boxShadow:'inset 0 0 0 99px rgba(76,141,255,.55)',offset:.4},{boxShadow:'inset 0 0 0 99px rgba(76,141,255,0)'}],{duration:600,delay:dist[i]*160})});
+  born.forEach(i=>{C[i].className='on';W(C[i],[{transform:'scale(0)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:400,delay:(mxd+2)*160})});
+  end=(mxd+2)*160+500;
+ }else if(o==32){ // 描外圈：先長出一圈，再把原本的格子收掉
+  born.forEach(i=>{C[i].className='on'+(K>1?' c'+b[i]:'');W(C[i],[{transform:'scale(0)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:400})});
+  gone.forEach(i=>{ring(C[i],400,300);brk(i,800)});end=1250;
+ }else if(o==38){ // 生命遊戲：死亡的格子紅框後縮小，誕生的格子綠框後彈出
+  const rc=(e,col,d0)=>W(e,[{boxShadow:'0 0 0 0 transparent'},{boxShadow:'0 0 0 4px '+col,offset:.4},{boxShadow:'0 0 0 4px '+col,offset:.7},{boxShadow:'0 0 0 0 transparent'}],{duration:700,delay:d0});
+  gone.forEach(i=>{rc(C[i],'#e5484d',0);brk(i,700)});
+  born.forEach(i=>{rc(C[i],'#2eb872',0);W(C[i],[{transform:'scale(0)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:400,delay:700,fill:'forwards'});setTimeout(()=>{C[i].className='on'},700)});end=1250;
+ }else if(o==39||o==40){ // 對稱檢查：複本沿中線翻過去，重疊的留下或抵銷
+  const gs={};
+  lit.forEach(i=>{const x=X(i),y=Y(i),j=y*N+N-1-x;if(j==i)return;const s=sp(i);s.style.opacity=.8;W(s,[{transform:'none'},{transform:tr((X(j)-x)*P,0,' rotateY(180deg)')}],{duration:800});(gs[j]=gs[j]||[]).push(s)});
+  const fd=e=>W(e,[{transform:'scale(1)',opacity:1},{transform:'scale(.2)',opacity:0}],{duration:350,delay:900});
+  gone.forEach(i=>{brk(i,900);(gs[i]||[]).forEach(fd)});
+  if(o==39)Object.keys(gs).forEach(j=>{if(!a[j])gs[j].forEach(fd)});
+  end=1350;
+ }else if(o==22||o==23||o==24||(o>=48&&o<53)||o==81){ // 換色：變色的格子依序翻面
+  C.forEach((e,i)=>{if(a[i]==b[i])return;const d0=(X(i)+Y(i))*70;W(e,[{transform:'rotateY(0deg)'},{transform:'rotateY(180deg)'}],{duration:500,delay:d0});setTimeout(()=>{e.className=b[i]?'on c'+b[i]:''},d0+250)});end=1100;
+ }else if(o==18||o==41){ // 橫向／縱向變化：把「位移一格的複本」疊上來，兩邊都亮的互相抵銷，只有一邊亮的留下
+  const dx=o==18?1:0,dy=o==41?1:0,gs={};
+  lit.forEach(i=>{const x=X(i),y=Y(i),nx=(x+dx)%N,ny=(y+dy)%N,wr=x+dx!=nx||y+dy!=ny,s=sp(i),s2=wr?sp(i):null;s.style.opacity=.8;if(s2)s2.style.opacity=.8;
+   W(s,[{transform:'none'},{transform:tr(dx*P,dy*Q)}],{duration:700});
+   if(s2)W(s2,[{transform:tr((nx-x-dx)*P,(ny-y-dy)*Q)},{transform:tr((nx-x)*P,(ny-y)*Q)}],{duration:700});
+   (gs[ny*N+nx]=gs[ny*N+nx]||[]).push(s2||s)});
+  const fd=e=>W(e,[{transform:'scale(1)',opacity:1},{transform:'scale(.2)',opacity:0}],{duration:350,delay:800});
+  gone.forEach(i=>{brk(i,800);(gs[i]||[]).forEach(fd)});end=1250;
+ }else{ // 通用：消失的先發光再縮小、新出現的彈出、變色的翻面
+  gone.forEach(i=>{ring(C[i],500,0);brk(i,500)});
+  born.forEach(i=>{C[i].className='on'+(K>1||b[i]>1?' c'+b[i]:'');W(C[i],[{transform:'scale(0)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:400,delay:450})});
+  C.forEach((e,i)=>{if(a[i]&&b[i]&&a[i]!=b[i]){W(e,[{transform:'rotateY(0deg)'},{transform:'rotateY(180deg)'}],{duration:500,delay:200});setTimeout(()=>{e.className='on c'+b[i]},450)}});
+  if(!gone.length&&!born.length)lit.forEach(i=>ring(C[i],500,0));
+  end=1000;
+ }
+ return Math.max(end,BK);
+}
+// ---------- 畫格子（拖曳連續塗色） ----------
+function hit(e){if(paint==null)return;const c=document.elementFromPoint(e.clientX,e.clientY);if(!c||c.parentNode!==pEl)return;const i=+c.dataset.i;if(pS.g[i]!=paint){pS.g[i]=paint;c.className=paint?(K>1?'on c'+paint:'on'):'';edited();syncX();sfxDraw(paint)}}
+function edited(){
+ if(st.mode=='lab'){
+  if(pS===st.sl[0]){ // 改了輸入：舊的輸出、中間步驟都作廢（已儲存的不受影響）
+   if(st.go.some(v=>v)||st.mid.length||st.cur!=null){st.go=Z();st.mid=[];st.cur=null;st.dirty=1;
+    document.querySelectorAll('#lab .o i.on').forEach(i=>i.className='');
+    document.querySelectorAll('#lab .mm,#lab .pl').forEach(e=>e.remove())}
+  }else st.dirty=1;
+ }
+ if(st.fr||st.vr||st.lf){st.fr=st.vr=st.lf=null;document.querySelectorAll('#lab .g').forEach(g=>g.classList.remove('gn','yl','rd'))}
+}
+$('#lab').onpointerdown=e=>{if(st.anim)return;const c=e.target,p=c.parentNode;if(c.tagName!='I'||!p.dataset.k)return;const s=st.sl[+p.dataset.k];if(!s||!s.ed)return;e.preventDefault();pEl=p;pS=s;snap();use('draw');paint=s.g[+c.dataset.i]==BR?0:BR;hit(e)};
+$('#lab').onpointermove=hit;
+addEventListener('pointerup',()=>{paint=null;if(st&&st.dirty){st.dirty=0;render()}if(st)savePrg()});addEventListener('pointercancel',()=>paint=null);
+// ---------- 外殼：首頁 / 關卡 / 設定 / 玩法 / 今日挑戰（畫面編號 0首頁 1關卡 2設定 3玩法 4遊戲） ----------
+const SCR=['home','levels','settings','help','game','codex','demo','custom'],CH=[['暖身',1,12,1],['進階',13,36,2],['高手',37,66,3],['大師',67,96,4],['傳說',97,1e9,5]];
+const SK=['snd','vib','anim','cb'],SN=['音效','震動','動畫效果','色盲輔助標記（彩色格加上圖案）'],TH=['auto','light','dark'],TN=['自動','淺色','深色'];
+const SDEF={snd:1,vib:1,anim:1,cb:0,theme:'auto',seen:0},S=Object.assign({},SDEF,jget(uk('bbs'),{}));delete S.bs;
+const saveS=()=>{jset(uk('bbs'),S);touchP()};
+const theme=()=>{const r=document.documentElement;S.theme=='auto'?r.removeAttribute('data-theme'):r.dataset.theme=S.theme;document.body.classList.toggle('nomo',!S.anim);document.body.classList.toggle('cb',!!S.cb)};
+const dn=(o=0)=>{const t=new Date();t.setUTCDate(t.getUTCDate()-o);return t.getUTCFullYear()*10000+(t.getUTCMonth()+1)*100+t.getUTCDate()};
+const streak=()=>{let s=0,o=SV['d'+dn()]?0:1;while(SV['d'+dn(o)]){s++;o++}return s};
+const nextLv=t=>{t=t==null?S.tab||0:t;let n=1;while(SV[t*10000+n])n++;return t*10000+n};
+const IC={
+cal:`<svg viewBox='0 0 24 24'><rect x='4' y='5' width='16' height='15' rx='3'/><path d='M4 10h16M9 3v4M15 3v4'/></svg>`,
+grid:`<svg viewBox='0 0 24 24'><rect x='4' y='4' width='6.5' height='6.5' rx='1.6'/><rect x='13.5' y='4' width='6.5' height='6.5' rx='1.6'/><rect x='4' y='13.5' width='6.5' height='6.5' rx='1.6'/><rect x='13.5' y='13.5' width='6.5' height='6.5' rx='1.6'/></svg>`,
+help:`<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='9'/><path d='M9.6 9.6a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.7M12 17h.01'/></svg>`,
+set:`<svg viewBox='0 0 24 24'><path d='M4 7h9M17 7h3M4 17h3M11 17h9'/><circle cx='15' cy='7' r='2'/><circle cx='9' cy='17' r='2'/></svg>`};
+let hT,prev=0;
+function go(s){
+ clearInterval(hT);
+ const cur=SCR.findIndex(x=>!$('#'+x).hidden);if(cur>=0&&cur!=s&&cur!=2&&cur!=3&&cur!=6&&cur!=7)prev=cur;
+ if(st&&st.ts!==undefined&&!st.done){s==4?(st.ts||TT||st.wait||(st.ts=Date.now())):(tstop(),savePrg(1))}SCR.forEach((x,i)=>$('#'+x).hidden=i!=s);$('#tools').hidden=s!=4;$('#tray').hidden=s!=4;if(s==4&&st){setN(st.lv.n);K=st.lv.K}else{setN(5);K=1}document.body.classList.toggle('kc',s==4&&K>1);
+ [rHome,rLevels,rSet,rHelp,()=>0,rCodex,rDemo,rCustom][s]();scrollTo(0,0);
+}
+function enter(id){if(!canPlay(id)){sfx('no');const t=id/10000|0;dlg(`<div class='dc'><div class='dh'>🔒 尚未開放</div><p>${tierOpen(t)?'先通關上一關，才能玩這一關。':`${TN5[t]}還沒開放：要先通關「${TN5[t-1]}」${UNL[t]} 關。`}</p><div class='db'><button class='p' onclick='closeDlg()'>好</button></div></div>`);return}go(4);$('#tray').hidden=true;$('#hb').innerHTML='';['#lab','#bar','#log','#tools','#seg','#tip','#lv'].forEach(s=>$(s).innerHTML='');$('#res').textContent='生成關卡中…';setTimeout(()=>play(id),30)}
+const daily=()=>enter('d'+dn()),exitG=()=>go(typeof st.n=='string'?(st.n[0]=='c'?7:0):1);
+// ===== 自訂模式：自己決定規則數、宮格、顏色、規則範圍；開始後自動出題，通關後可以一直按「下一題」=====
+const CUD={d:2,n:5,K:1,only:0,B:0};
+const cuC=()=>{S.cu=Object.assign({},CUD,S.cu||{});return S.cu};
+const cuDesc=lv=>`${lv.d} 道工序 · ${lv.n}×${lv.n} · ${lv.K==1?'單色':lv.K+' 色'}`;
+function cuSet(k,v){cuC()[k]=v;saveS();rCustom()}
+function rCustom(){const c=cuC(),nc=(S.cx||[]).filter(i=>!DEL.has(i)).length;
+ const sg=(k,vals,lab)=>`<div class='seg' style='flex-wrap:wrap'>${vals.map(v=>`<button class='${c[k]==v?'on':''}' onclick='cuSet("${k}",${v})'>${lab?lab(v):v}</button>`).join('')}</div>`,card=(t,p,b)=>`<div class='cuc'><b>${t}</b><p>${p}</p>${b}</div>`;
+ $('#custom').innerHTML=`<nav><button onclick='go(0)' aria-label='返回'>‹</button><div class='tt'>自訂模式</div><span style='width:44px'></span></nav><p class='sub' style='margin:0 2px 12px;font-size:13px'>自己調整難度，開始後自動出題，通關後可以一直按「下一題」。</p>`
+ +card('規則數量（工序）','機器會連續做幾個動作',sg('d',[1,2,3,4,5]))
+ +card('宮格大小','格子越大，越難看出變化',sg('n',[3,4,5,6,7],v=>`${v}×${v}`))
+ +card('顏色數量','顏色多時，會出現專門處理顏色的規則',sg('K',[1,2,3],v=>v==1?'單色':v+' 色'))
+ +card('規則範圍',nc?`你已經收入 ${nc} 條規則`:'你還沒有收入任何規則',sg('only',[0,1],v=>v?'只用我收入的':'全部規則'))+(c.only&&nc<Math.max(c.d,3)?`<p class='sub' style='margin:-4px 2px 10px;font-size:12px'>收入的規則太少時，題目會混入其他規則。</p>`:'')
+ +card('實驗次數','每題可以做幾次實驗',sg('B',[0,6,10,20],v=>v?v+' 次':'自動'))
+ +`<button class='big p' style='width:100%;margin-top:6px' onclick='cuStart()'>開始遊戲</button><p class='sub' style='text-align:center;font-size:12px;margin-top:8px'>${c.d} 道工序 · ${c.n}×${c.n} · ${c.K==1?'單色':c.K+' 色'} · ${c.only?'只用收入的規則':'全部規則'}</p>`}
+// 下一題盡量避開上一題用過的規則：不是完全封鎖，而是每多一條重複的規則，這題被接受的機率就乘上 CUW（越小越不容易重複）
+const CUW=0.3;let CULAST=[];
+function cuPick(){let best=null,bs=99;for(let k=0;k<8;k++){const id='c'+(1+Math.random()*1e9|0);let lv;try{lv=gen(id)}catch(e){continue}const sh=new Set(lv.rule.filter(o=>CULAST.includes(o))).size;if(sh<bs){best={id,lv};bs=sh}if(Math.random()<Math.pow(CUW,sh)){best={id,lv};break}}return best}
+const cuGo=()=>{const b=cuPick();if(!b){toast('出題失敗，請換個設定試試');return}LV[b.id]=b.lv;CULAST=b.lv.rule.slice();if(b.lv.rx)toast('你收入的規則比較少，這題混入了其他規則');enter(b.id)};
+function cuStart(){cuC();saveS();CULAST=[];cuGo()}
+function cuNext(){const o=st&&st.n;if(typeof o=='string'&&o[0]=='c')delete LV[o];cuGo()}
+function rHome(){
+ const nx=nextLv(),dd=SV['d'+dn()],sk=streak(),done=Object.keys(SV).filter(k=>/^\d+$/.test(k)&&SV[k]).length;
+ $('#home').innerHTML=`<div class='box'><div class='hg' id='hg'>${'<i></i>'.repeat(25)}</div></div><h1>黑箱實驗室</h1><p class='sub'>找出機器裡藏著的規則</p><div class='menu'><button class='big p' onclick='enter(${nx||1})'>${nx==1&&!done?'開始遊戲':`繼續　${TN5[nx/10000|0]}　第 ${nx%10000} 關`}</button><div class='two'><button class='card' onclick='daily()'>${IC.cal}<b>今日挑戰</b><small>${dd?'已完成 '+'★'.repeat(dd):sk?`連續 ${sk} 天`:'每天一題'}</small></button><button class='card' onclick='go(1)'>${IC.grid}<b>關卡</b><small>已通關 ${done} 關</small></button></div><button class='card' style='width:100%;margin-top:10px' onclick='go(7)'>${IC.grid}<b>自訂模式</b><small>自己調整難度，無限出題</small></button><div class='foot'><button onclick='go(3)'>${IC.help}玩法</button><button onclick='go(5)'>${IC.book}圖鑑</button><button onclick='go(2)'>${IC.set}設定</button></div></div>`;
+ const C=[...$('#hg').children];let g=Array.from({length:25},()=>+(Math.random()<.4));
+ const draw=()=>C.forEach((e,i)=>e.classList.toggle('on',!!g[i]));
+ C.forEach((e,i)=>e.style.setProperty('--i',i%5+(i/5|0)));draw();
+ hT=setInterval(()=>{let n=OPS[Math.random()*13|0][1](g);const k=n.filter(v=>v).length;if(k<4||k>19||key(n)==key(g))n=Array.from({length:25},()=>+(Math.random()<.4));g=n;draw()},2400);
+}
+function rLevels(t0){
+ const t=t0!=null?t0:S.tab||0,op=tierOpen(t),nx=nextLv(t),cnt=Math.max((S.cnt||[])[t]||24,nx%10000+12);
+ $('#levels').innerHTML=`<nav><button onclick='go(0)' aria-label='返回'>‹</button><div class='tt'>關卡</div><span style='width:44px'></span></nav><div class='seg' style='margin:10px 0;flex-wrap:wrap'>${TN5.map((x,i)=>`<button class='${i==t?'on':''}' onclick='if(tierOpen(${i})){S.tab=${i};saveS()}rLevels(${i})'>${tierOpen(i)?'':'🔒 '}${x}</button>`).join('')}</div>`+(op?`<p class='sub' style='margin:0 2px 8px;font-size:13px'>${t+1} 道工序。要依序通關才會開放下一關；有色點的關卡：新規則登場。${t<4?`<br>通關 ${UNL[t+1]} 關後，開放「${TN5[t+1]}」（目前 ${clearedIn(t)} / ${UNL[t+1]}）。`:''}</p><div class='tiles'>${Array.from({length:cnt},(_,j)=>{const n=j+1,id=t*10000+n,k=SV[id]||0,o=n==1||!!SV[id-1],r3=k>=3&&(S.r3||{})[id];return`<button class='tile${k?' dn':''}${id==nx?' nx':''}${LV[id]&&LV[id].intro!=null?' in':''}' ${o?`onclick='enter(${id})'`:`disabled style='opacity:.45'`}><b>${n}</b><span>${k?(k<1?'0★':'★'.repeat(k)):o?'·':'🔒'}</span>${r3?`<small class='r3'>${fmt(r3.sec*1000)} ${rankName(rankP(r3.sec/r3.pt))}</small>`:''}</button>`}).join('')}</div><button class='row' style='justify-content:center;margin-top:14px' onclick='S.cnt=S.cnt||[24,24,24,24,24];S.cnt[${t}]=${cnt}+24;saveS();rLevels(${t})'>載入更多關卡</button>`:`<div class='sd' style='margin-top:14px'><b>🔒 ${TN5[t]}尚未開放</b><br><small>通關「${TN5[t-1]}」${UNL[t]} 關後開放（目前 ${clearedIn(t-1)} / ${UNL[t]}）</small></div>`);
+}
+function rSet(){const cu=prof();
+ $('#settings').innerHTML=`<nav><button onclick='go(prev)' aria-label='返回'>‹</button><div class='tt'>設定</div><span style='width:44px'></span></nav><h3>偏好</h3>`
+ +SK.map((k,i)=>`<button class='row' onclick='tg(${i})'><span>${SN[i]}</span><i class='sw${S[k]?' on':''}'></i></button>`).join('')
+ +`<div class='row'><span>外觀</span><span class='seg'>${TH.map((v,i)=>`<button class='${S.theme==v?'on':''}' onclick='th(${i})'>${TN[i]}</button>`).join('')}</span></div>`
+ +`<h3>用戶</h3>`+REG.list.map(p=>`<button class='row' ${p.id==REG.cur?'':`onclick='swUser("${p.id}")'`}><span>${esc(p.name)}</span><small>${p.id==REG.cur?'目前使用中':'切換'}</small></button>`).join('')
+ +`<button class='row' onclick='newUserDlg()'><span>＋ 新增用戶</span><small>全新的進度，可隨時切換回來</small></button>`
+ +`<h3>雲端存檔</h3>`+cloudRows()
+ +`<h3>其他</h3><button class='row' onclick='reportDlg()'><span>回報問題</span><small>把問題告訴設計者</small></button><p class='ft'>黑箱實驗室　v${APP_VER}</p>`;
+}
+// ===== 用戶切換：每個用戶的進度、設定、紀錄完全分開 =====
+function loadUserData(){if(typeof TT!='undefined'&&TT)tutEnd(0);Object.keys(SV).forEach(k=>delete SV[k]);Object.assign(SV,jget(uk('bbx2'),{}));Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,SDEF,jget(uk('bbs'),{}));delete S.bs;LG.length=0;LG.push(...jget(uk('bbl'),[]));Object.keys(LV).forEach(k=>delete LV[k]);st=null;CULAST=[];theme()}
+function swUser(id){const p=REG.list.find(x=>x.id==id);if(!p||id==REG.cur)return;try{savePrg(1);saveS()}catch(e){}REG.cur=id;saveReg();loadUserData();go(0);toast('已切換到「'+p.name+'」')}
+function newUserDlg(){dlg(`<div class='dc'><button class='dx' onclick='closeDlg()' aria-label='關閉'>✕</button><div class='dh'>新增用戶</div><p>新用戶有全新的進度，目前的進度會保留，隨時可以切換回來。</p><input id='unm' maxlength='12' placeholder='名稱（可留白）' style='margin:6px 0 12px'><div class='db'><button onclick='closeDlg()'>取消</button><button class='p' onclick='addUser()'>建立</button></div></div>`)}
+function addUser(){const v=(($('#unm')||{}).value||'').trim().slice(0,12);REG.seq=(REG.seq||REG.list.length)+1;const id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);REG.list.push({id,name:v||'玩家 '+REG.seq,key:id,t:Date.now()});saveReg();closeDlg();swUser(id)}
+// ===== 雲端存檔（Google 登入）：填入 Firebase 設定後才會啟用；沒設定時整個功能不會執行 =====
+const CLOUD_CFG=null;
+let FBS=null,CPT=0;
+const keyOf=(p,b)=>p.key?b+'.'+p.key:b;
+async function cloudInit(){if(FBS)return FBS;if(!CLOUD_CFG)throw new Error('雲端存檔還沒設定（請看 README 的「Google 登入」）');
+ const ld=u=>new Promise((r,j)=>{const e=document.createElement('script');e.src=u;e.onload=r;e.onerror=()=>j(new Error('載入雲端元件失敗，請確認網路'));document.head.append(e)}),b='https://cdn.jsdelivr.net/npm/firebase@9.23.0/';
+ await ld(b+'firebase-app-compat.js');await ld(b+'firebase-auth-compat.js');await ld(b+'firebase-firestore-compat.js');
+ if(!firebase.apps.length)firebase.initializeApp(CLOUD_CFG);FBS={auth:firebase.auth(),db:firebase.firestore()};return FBS}
+async function cloudLogin(){try{const f=await cloudInit(),r=await f.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());REG.cloud={uid:r.user.uid,mail:r.user.email||''};saveReg();await cloudSync();toast('已登入，資料已同步');rSet()}catch(e){errLog(e,'cloudLogin');toast('登入失敗：'+((e&&e.message)||e))}}
+async function cloudLogout(){try{const f=await cloudInit();await f.auth.signOut()}catch(e){}delete REG.cloud;saveReg();toast('已登出（這支手機上的資料仍保留）');rSet()}
+const packP=p=>({id:p.id,name:p.name,t:p.t||0,S:jget(keyOf(p,'bbs'),{}),SV:jget(keyOf(p,'bbx2'),{})});
+async function cloudSync(){if(!REG.cloud)return;const f=await cloudInit(),ref=f.db.collection('saves').doc(REG.cloud.uid),snap=await ref.get(),cl=snap.exists?(snap.data().profiles||[]):[];let reload=false;
+ for(const c of cl){let p=REG.list.find(x=>x.id==c.id);if(!p){p={id:c.id,name:c.name,key:c.id,t:0};REG.list.push(p)}
+  if((c.t||0)>(p.t||0)){jset(keyOf(p,'bbs'),c.S||{});jset(keyOf(p,'bbx2'),c.SV||{});p.name=c.name;p.t=c.t;if(p.id==REG.cur)reload=true}}
+ saveReg();if(reload)loadUserData();
+ await ref.set({v:SCHEMA,t:Date.now(),profiles:REG.list.map(packP)})}
+function cloudPushSoon(){if(!REG.cloud||!FBS)return;clearTimeout(CPT);CPT=setTimeout(()=>{cloudSync().catch(e=>errLog(e,'cloudSync'))},4000)}
+async function cloudNow(){try{await cloudSync();toast('同步完成')}catch(e){errLog(e,'cloudNow');toast('同步失敗：'+((e&&e.message)||e))}}
+const cloudRows=()=>REG.cloud?`<div class='row'><span>已連結 Google 帳號</span><small>${esc(REG.cloud.mail||'')}</small></div><button class='row' onclick='cloudNow()'><span>立即同步</span><small>進度會自動同步</small></button><button class='row' onclick='cloudLogout()'><span>登出</span></button>`:`<button class='row' onclick='cloudLogin()'><span>登入 Google 帳號</span><small>${CLOUD_CFG?'把進度存到雲端，換手機也能繼續':'尚未啟用（見 README）'}</small></button>`;
+// ===== 出錯回報：自動記下最近的錯誤；玩家可以一鍵把問題和裝置資訊分享給設計者 =====
+const REPORT_URL='',REPORT_MAIL='';
+function errLog(e,ctx){try{const L=jget('bbe',[]);L.push({t:Date.now(),m:String((e&&e.message)||e).slice(0,200),s:String((e&&e.stack)||'').slice(0,400),c:ctx||'',v:APP_VER,n:typeof st!='undefined'&&st?st.n:null,mode:typeof st!='undefined'&&st?st.mode:null});while(L.length>30)L.shift();jset('bbe',L)}catch(x){}}
+let ERT=0;addEventListener('error',ev=>{errLog(ev.error||ev.message,'window');if(Date.now()-ERT>60000){ERT=Date.now();try{toast('發生了一點問題，可到「設定 → 回報問題」告訴設計者')}catch(x){}}});
+addEventListener('unhandledrejection',ev=>errLog(ev.reason,'promise'));
+const buildReport=note=>{const rep={app:APP_VER,time:new Date().toISOString(),ua:navigator.userAgent,screen:innerWidth+'x'+innerHeight,level:typeof st!='undefined'&&st?st.n:null,mode:typeof st!='undefined'&&st?st.mode:null,note:note||'',errors:jget('bbe',[]).slice(-8),recentRuns:LG.slice(-5)};return{rep,text:'黑箱實驗室 問題回報\n'+JSON.stringify(rep,null,1)}};
+function reportDlg(){dlg(`<div class='dc'><button class='dx' onclick='closeDlg()' aria-label='關閉'>✕</button><div class='dh'>回報問題</div><p>描述一下發生了什麼事（可以留白）。送出時會附上版本、機型、最近的錯誤記錄，不含任何個人資料。</p><textarea id='rpt' rows='4' maxlength='500' style='margin-bottom:12px'></textarea><div class='db'><button onclick='closeDlg()'>取消</button><button class='p' onclick='sendReport()'>送出</button></div></div>`)}
+async function sendReport(){const b=buildReport((($('#rpt')||{}).value||'').trim());
+ try{if(REPORT_URL){await fetch(REPORT_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b.rep)});closeDlg();return toast('已送出，謝謝你！')}
+  if(REPORT_MAIL){location.href='mailto:'+REPORT_MAIL+'?subject='+encodeURIComponent('黑箱實驗室 問題回報')+'&body='+encodeURIComponent(b.text);closeDlg();return}
+  if(navigator.share){await navigator.share({title:'黑箱實驗室 問題回報',text:b.text});closeDlg();return}}catch(e){if(e&&e.name=='AbortError')return}
+ try{await navigator.clipboard.writeText(b.text);closeDlg();toast('已複製回報內容，請貼給設計者')}catch(e){dlg(`<div class='dc'><button class='dx' onclick='closeDlg()' aria-label='關閉'>✕</button><div class='dh'>回報內容</div><p>請長按全選、複製，再貼給設計者：</p><textarea rows='7' readonly onfocus='this.select()'>${esc(b.text)}</textarea></div>`)}}
+function tg(i){const k=SK[i];S[k]=S[k]?0:1;saveS();theme();rSet();sfx('ok')}
+function th(i){S.theme=TH[i];saveS();theme();rSet()}
+
+// ===== 功能總覽：直接用「真實畫面」示範（呼叫遊戲本身的 render，拷貝各區塊，版面與樣式和遊戲裡一模一樣）=====
+const lit=a=>a.reduce((r,v,i)=>v?[...r,i]:r,[]),oneAt=(n,i)=>{const g=Array(n*n).fill(0);g[i]=1;return g},exOf=(lv,i)=>{const a=oneAt(lv.n,i);return{a,b:run(lv.rule,a)}};
+const cx=(k,i)=>`.xl .g[data-k="${k}"] i:nth-child(${i+1})`,sg=n=>`.xs .seg3 button:nth-child(${n})`,tb=n=>`.xt .gh[aria-label="${n}"]`;
+const ovWith=(lv,f)=>{const kN=N,kK=K;setN(lv.n);K=lv.K;try{return f()}finally{setN(kN);K=kK}};
+function ovSnap(o){const keep=st,kN=N,kK=K,kBR=BR,kcx=S.cx,kTX=TX;
+ try{S.cx=[0,4,6,19,30,9];TX=o.tx?1:0;setN(o.lv.n);K=o.lv.K;BR=1;st=mkSt(1,o.lv);st.ts=0;o.f&&o.f(st);render();
+  const cp=id=>{const e=$('#'+id);return e?e.innerHTML.replace(/ id=['"][^'"]*['"]/g,''):''},hb=$('#hb');
+  return{seg:cp('seg'),lab:cp('lab'),labStyle:$('#lab').style.cssText,tools:cp('tools'),bar:o.bar||cp('bar'),log:cp('log'),tray:cp('tray'),hb:hb?hb.outerHTML.replace(/ id=['"]hb['"]/,''):'',lv:cp('lv'),html:o.html?o.html():'',parts:o.parts}
+ }finally{S.cx=kcx;TX=kTX;st=keep;setN(kN);K=kK;BR=kBR;if(keep)try{render()}catch(e){}}}
+const ovHtml=s=>s.parts.map(p=>p=='seg'?`<div class='xs'>${s.seg}</div>`:p=='lab'?`<div class='xl' style='${s.labStyle}'>${s.lab}</div>`:p=='tools'?`<div class='xt'>${s.tools}</div>`:p=='bar'?`<div class='xb'>${s.bar}</div>`:p=='log'?`<div class='xg'>${s.log}</div>`:p=='tray'?`<div class='xk'>${s.tray}</div>`:p=='hb'?`<div class='xh'>${s.hb}</div>`:p=='nav'?`<nav class='xn'><button aria-label='返回'>‹</button><div class='xv'>${s.lv}</div><span class='hr'>${s.hb}<button aria-label='玩法'>?</button></span></nav>`:p=='html'?`<div class='xd'>${s.html}</div>`:p=='lv'?`<div class='xv'>${s.lv}</div>`:p=='stars'?`<div class='xst'><div class='sts'>☆☆☆</div><div class='stt'></div></div>`:'').join('');
+const ig=n=>`<span class='gi2'>${IG[n]}</span>`,sw=c=>`<span class='lsw' style='border-color:${c}'></span>`,dot="<span class='lsw' style='width:12px;height:12px;border:0;border-radius:50%;background:var(--acc)'></span>";
+const OV=[
+{t:'什麼是「實驗」？',d:'實驗：你自己放一個輸入，按「投入機器」，看機器輸出什麼，用來找規則的線索。實驗次數有限（工具列上的 ◆），用完就不能再做。',lv:1,scenes:[{parts:['seg','lab','tools','bar']}],
+ sc:lv=>[['f',sg(1)],['tap'],['w',300],['f',cx(0,11)],['tap'],['add',cx(0,11)],['w',500],['f','.xb .w'],['hl','.xb .w'],['tap'],['setg',1,lit(run(lv.rule,oneAt(lv.n,11)))],['unhl'],['w',1800]]},
+{t:'什麼是「驗證」？',d:'驗證：機器給你一個隨機題，你挑「你猜的某一條規則」套上去、畫出結果，再按「驗證」。結果和機器的任一條規則相符就打 ✓，並留下綠框紀錄；不符就可以排除這條規則。驗證不限次數，也不扣星星。',lv:1,
+ scenes:[{parts:['seg','lab','tray','tools','bar'],f:s=>{s.mode='ver';s.vq=s.lv.te.slice();s.va=Z();s.vr=null}}],
+ sc:lv=>[['f',sg(2)],['tap'],['w',300],['f','.xk .rc'],['hl','.xk .rc'],['tap'],['unhl'],['setg',1,lit(run([0],lv.te))],['w',500],['f','.xb .w'],['hl','.xb .w'],['tap'],['unhl'],['fr',1,'gn'],['w',2000]]},
+{t:'什麼是「作答」？',d:'作答：機器給你一個新題，你用找到的規則畫出「機器會輸出的結果」，按「提交答案」。答錯不扣星星，可以再試；多道工序時，可以按「＋」拆成步驟再畫。',lv:1,scenes:[{parts:['seg','lab','tools','bar'],f:s=>{s.mode='test'}}],
+ sc:lv=>[['f',sg(3)],['tap'],['w',300],...lit(lv.ans).flatMap(i=>[['f',cx(1,i)],['tap'],['add',cx(1,i)],['w',150]]),['f','.xb .w'],['hl','.xb .w'],['tap'],['unhl'],['fr',1,'gn'],['w',2000]]},
+{t:'畫格子',d:'點一下切換單格；按住不放、滑過去，一次畫很多格。',lv:1,scenes:[{parts:['lab']}],
+ sc:lv=>[['f',cx(0,12)],['tap'],['add',cx(0,12)],['w',600],['f',cx(0,5)],['down'],['add',cx(0,5)],...[6,7,8,9].flatMap(i=>[['g',cx(0,i)],['add',cx(0,i)]]),['up'],['w',1100]]},
+{t:'工具列的圖示',d:'工具列固定在畫面下方，不管捲到哪裡都按得到。按下去時，如果要變動的宮格在畫面外，會先自動捲過去再執行。',lv:2,
+ scenes:[{parts:['tools'],f:s=>{const a=oneAt(s.lv.n,11);s.mode='lab';s.gi=a;s.go=run(s.lv.rule,a);s.cur=0;s.mid=[oneAt(s.lv.n,12)]}}],
+ sc:lv=>[['f',tb('隨機')],['hl',tb('隨機')],['tap'],['unhl'],['w',500],['f',tb('清空')],['hl',tb('清空')],['tap'],['unhl'],['w',500],['f',tb('復原')],['hl',tb('復原')],['tap'],['unhl'],['w',1000]],
+ lg:[[ig('復原'),'復原：回到上一個動作，可以連續復原'],[ig('清空'),'清空：清掉全部的格子'],[ig('隨機'),'隨機／換一題：隨機出一個新的輸入（實驗），或換一個新的題目（驗證）'],[ig('儲存步驟'),'儲存步驟：把你畫的中間步驟存起來'],[ig('收回步驟'),'收回步驟：把步驟格合回一格'],[ig('看答案'),'看答案：答錯兩次後才會出現']]},
+{t:'實驗紀錄',d:'做過的實驗和驗證都會記在這裡，左邊是輸入、右邊是輸出，點一下就能叫回來比較。框的顏色代表資料的來源：',lv:1,
+ scenes:[{parts:['log'],f:s=>{const l=s.lv;s.log=[{a:exOf(l,2).a,b:exOf(l,2).b},{...exOf(l,7),x:1},{...exOf(l,13),g:1},{...exOf(l,18),x:1,mid:1}]}}],
+ sc:lv=>[['f','.xg .p2:nth-child(2)'],['hl','.xg .p2:nth-child(2)'],['tap'],['w',1300],['unhl'],['f','.xg .p2:nth-child(3)'],['hl','.xg .p2:nth-child(3)'],['tap'],['w',1300],['unhl']],
+ lg:[[sw('var(--off)'),'灰框：題目附贈的已知資料'],[sw('var(--acc)'),'粉框：你自己「投入機器」做的實驗'],[sw('var(--gn)'),'綠框：「驗證」成功留下的資料'],[dot,'粉色小圓點：這筆實驗存了中間步驟']]},
+{t:'＋ 步驟格',d:'多道工序時，在實驗做完後按「＋」，會多出中間步驟格，讓你記下「每一步做完」的樣子，一步一步想；「收回步驟」可以合回去。',lv:2,
+ scenes:[{parts:['lab','tools'],f:s=>{const a=oneAt(s.lv.n,11);s.gi=a;s.go=run(s.lv.rule,a);s.cur=0}},{parts:['lab','tools'],f:s=>{const a=oneAt(s.lv.n,11);s.gi=a;s.go=run(s.lv.rule,a);s.cur=0;s.mid=[Z()]}}],
+ sc:lv=>[['f','.xl .pl'],['hl','.xl .pl'],['tap'],['unhl'],['scene',1],['w',600],['f',cx(1,12)],['tap'],['add',cx(1,12)],['w',1700]]},
+{t:'提交後的框色',d:'多道工序提交答案後，每一格會有框色，告訴你哪一步對、哪一步要再想想：',lv:2,
+ scenes:[{parts:['lab'],f:s=>{s.mode='test';s.tg=[run([s.lv.rule[0]],s.lv.te),s.lv.ans.slice()]}}],
+ sc:lv=>[['fr',1,'gn'],['fr',2,'rd'],['w',1500],['unfr'],['fr',1,'yl'],['fr',2,'gn'],['w',1700]],
+ lg:[[sw('var(--gn)'),'綠框 ✓：這一步的結果正確'],[sw('var(--yl)'),'黃框 △：這步用的規則對了，但順序不對'],[sw('var(--rd)'),'紅框 ✗：這一步的結果不對']]},
+{t:'我的規則',d:'通關或驗證過的規則會收在下方「我的規則」，點一下就自動套用到結果格。規則多時按「展開」看全部，也能用搜尋框找。',lv:1,
+ scenes:[{parts:['tray']},{parts:['tray'],tx:1}],sc:lv=>[['f','.xk .rc'],['hl','.xk .rc'],['tap'],['unhl'],['w',500],['f','.xk .tx'],['tap'],['scene',1],['w',1800]]},
+{t:'提示',d:'提示分兩段：先給觀察方向，再按一次才公布規則。已驗證出來的規則會自動跳過；用了提示，這一關最高 2 顆星。',lv:1,
+ scenes:[{parts:['nav']},
+  {parts:['nav','html'],html:()=>hintAskH(hintPlan(),hintTot(),hintTot()-st.hints)},
+  {parts:['nav','html'],f:s=>{s.hints=1;s.hs={[s.lv.rule[0]]:1}},html:()=>hintShowH()},
+  {parts:['nav','html'],f:s=>{s.hints=1;s.hs={[s.lv.rule[0]]:1}},html:()=>hintAskH(hintPlan(),hintTot(),hintTot()-st.hints)},
+  {parts:['nav','html'],f:s=>{s.hints=2;s.hs={[s.lv.rule[0]]:2}},html:()=>hintShowH()}],
+ sc:lv=>[['f','.xn .hr button'],['tap'],['scene',1],['w',1500],['f','.xd .db .p'],['tap'],['scene',2],['w',2400],['f','.xn .hr button'],['tap'],['scene',3],['w',1500],['f','.xd .db .p'],['tap'],['scene',4],['w',2600]]},
+{t:'計時與星星',d:'進關卡就開始計時，離開或切到背景時暫停。星星看速度和有沒有用提示；答錯、實驗次數都不影響。',lv:1,scenes:[{parts:['lv','stars']}],
+ sc:lv=>[['txt','.xv small>span:first-child','⏱ 0:00'],['txt','.sts','☆☆☆'],['txt','.stt','進關卡就開始計時'],['w',900],['txt','.xv small>span:first-child','⏱ 1:20'],['w',800],['txt','.xv small>span:first-child','⏱ 3:05'],['w',800],['txt','.sts','★★★'],['txt','.stt','沒用提示、在標準時間內 → 3 顆星'],['w',2000],['txt','.sts','★★☆'],['txt','.stt','用了提示 → 最高 2 顆星'],['w',2000],['txt','.sts','★☆☆'],['txt','.stt','花太多時間 → 1 顆星'],['w',1800]]},
+{t:'答對後回頭看',d:'答對（或看答案）後，先顯示最終答案；按「‹ 上一步」回頭看機器每一步怎麼做，再按「下一步 ›」回來。',lv:1,
+ scenes:[{parts:['lab','bar'],f:s=>{s.mode='rv';s.rs=[s.lv.te,s.lv.ans];s.rk=1;s.done=1}},{parts:['lab','bar'],f:s=>{s.mode='rv';s.rs=[s.lv.te,s.lv.ans];s.rk=0;s.done=1}}],
+ sc:lv=>[['f','.xb button:nth-child(1)'],['tap'],['scene',1],['w',1200],['f','.xb button:nth-child(2)'],['tap'],['scene',0],['w',1500]]}];
+let OVT=0;
+function ovStart(){try{ovStart0()}catch(e){}}
+function ovStart0(){const tk=++OVT,box=$('#ovl');if(!box)return;const Ls=[gen(1),gen(10001)];
+ const cards=OV.map(c=>{try{return{c,lv:Ls[c.lv-1],sc:c.scenes.map(x=>ovSnap({lv:Ls[c.lv-1],f:x.f,tx:x.tx,parts:x.parts,html:x.html})),say:ovWith(Ls[c.lv-1],()=>c.sc(Ls[c.lv-1])).some(a=>a[0]=='say')}}catch(e){return null}}).filter(Boolean);
+ box.innerHTML=cards.map(({c,sc,say})=>`<div class='st ov'><b>${c.t}</b><p>${c.d}</p><div class='stg2'${say?" data-say='1'":''}><div class='ovc'>${ovHtml(sc[0])}</div><div class='osay'></div><div class='ofm'><span class='ofi'>👆</span></div></div>${c.lg?`<div class='lgd'>${c.lg.map(([a,b])=>`<div>${a}<span>${b}</span></div>`).join('')}</div>`:''}</div>`).join('');
+ [...box.children].forEach((el,i)=>ovRun(el,cards[i],tk))}
+async function ovRun(el,cd,tk){const sl=ms=>new Promise(r=>setTimeout(r,ms)),stg=el.querySelector('.stg2'),ovc=stg.querySelector('.ovc'),f=stg.querySelector('.ofm'),sy=stg.querySelector('.osay'),alive=()=>tk==OVT&&el.isConnected&&!$('#help').hidden,qa=x=>[...stg.querySelectorAll(x)],G=k=>`.xl .g[data-k="${k}"]`;
+ let last=null,lw=0;const fi=stg.querySelector('.ofi'),sc=ovWith(cd.lv,()=>cd.c.sc(cd.lv)),pos=x=>{const e=stg.querySelector(x);if(!e)return null;const a=e.getBoundingClientRect(),b=stg.getBoundingClientRect();return[a.left-b.left+a.width/2,a.top-b.top+a.height/2]};
+ const fixH=()=>{const cur=ovc.innerHTML;ovc.style.minHeight='';let mx=0;cd.sc.forEach(sn=>{ovc.innerHTML=ovHtml(sn);mx=Math.max(mx,ovc.offsetHeight)});ovc.style.minHeight=mx+'px';ovc.innerHTML=cur};
+ for(let i=0;i<25&&!(stg.offsetWidth>0);i++){await sl(100);if(!alive())return}
+ while(alive()){if(stg.offsetWidth!=lw){lw=stg.offsetWidth;fixH()}ovc.innerHTML=ovHtml(cd.sc[0]);sy.textContent='';for(const a of sc){if(!alive())return;const o=a[0];
+  if(o=='f'){f.style.transitionDuration='';last=a[1];const p=pos(a[1]);if(p){f.style.transform=`translate(${p[0]-12}px,${p[1]-5}px)`;f.style.opacity=1}await sl(560)}else if(o=='w')await sl(a[1]);else if(o=='tap'){const e=last&&stg.querySelector(last),p=last&&pos(last);f.classList.add('tp');await sl(110);if(e)e.classList.add('ovp');if(p){const r=document.createElement('div');r.className='orp';r.style.left=p[0]-18+'px';r.style.top=p[1]-18+'px';stg.append(r);setTimeout(()=>r.remove(),600)}await sl(170);f.classList.remove('tp');if(e)e.classList.remove('ovp');await sl(90)}
+  else if(o=='add')qa(a[1]).forEach(e=>e.classList.add('on'));else if(o=='setg')qa(G(a[1])+' i').forEach((e,i)=>e.classList.toggle('on',a[2].includes(i)));
+  else if(o=='hl'){const e=stg.querySelector(a[1]);if(e)e.classList.add('ovh')}else if(o=='unhl')qa('.ovh').forEach(e=>e.classList.remove('ovh'));
+  else if(o=='fr')qa(G(a[1])).forEach(e=>e.classList.add(a[2]));else if(o=='unfr')qa('.xl .g').forEach(e=>e.classList.remove('gn','yl','rd'));
+  else if(o=='scene')ovc.innerHTML=ovHtml(cd.sc[a[1]]);else if(o=='say')sy.textContent=a[1];else if(o=='txt')qa(a[1]).forEach(e=>e.textContent=a[2]);else if(o=='g'){last=a[1];const p=pos(a[1]);f.style.transitionDuration='.14s';if(p)f.style.transform=`translate(${p[0]-12}px,${p[1]-5}px)`;await sl(150)}else if(o=='down'){const e=last&&stg.querySelector(last),p=last&&pos(last);f.classList.add('tp');await sl(110);if(p){const r=document.createElement('div');r.className='orp';r.style.left=p[0]-18+'px';r.style.top=p[1]-18+'px';stg.append(r);setTimeout(()=>r.remove(),600)}if(e){e.classList.add('ovp');setTimeout(()=>e.classList.remove('ovp'),180)}await sl(100)}else if(o=='up'){f.classList.remove('tp');await sl(220)}}
+  await sl(400)}}
+function rHelp(){
+ const G=s=>[...s].filter(c=>c>='0'&&c<'2').map(Number),P=(n,t)=>`<div class='st'><b>${n}</b><p>${t}</p></div>`;
+ $('#help').innerHTML=`<nav><button onclick='go(prev)' aria-label='返回'>‹</button><div class='tt'>玩法</div><span style='width:44px'></span></nav><p class='sub' style='margin:10px 0 16px'>每一關都有一台黑箱機器，裡面藏著 1 到 5 道工序。你的任務：推理出規則，替新題畫出正確的輸出。</p>`
+ +P(1,`<b>看已知資料</b><br>每一筆都是「輸入 → 輸出」。<div class='ex'>${mini(G('01000 01100 01000 00000 00000'))}<span>→</span>${mini(G('00000 00000 01000 01000 01100'))}</div><small>例：亮格都掉到底部，這就是一條規則。</small>`)
+ +P(2,'<b>做實驗</b><br>在實驗台畫一個輸入，按「投入機器」看輸出。次數有限，要用它分辨你的猜想。')
+ +P(3,'<b>挑戰</b><br>想通了就按「我知道規則了」，替新題畫出輸出。有多道工序時，按「+」可以一步一步畫，提交後會用綠、黃、紅框告訴你每一步對不對。')
+ +P(4,'<b>卡住時</b><br>「拆解驗證」會給你一個隨機題，畫出你猜的單一規則的結果，就能確認機器裡有沒有這條規則。')
+ +P(5,'<b>顏色與大盤面</b><br>後面的關卡會出現彩色格子和更大的盤面。點一下色塊選筆刷，再畫就會上色。')
+ +`<div class='tt' style='margin:20px 0 4px;font-size:18px'>功能總覽</div><p class='sub' style='margin:0 0 8px;font-size:13px'>忘記哪個按鈕做什麼？看這裡的動畫示範，畫面和遊戲裡一模一樣。</p><div id='ovl'></div><button class='big p' style='width:100%;margin-top:10px' onclick='go(prev)'>知道了</button>`;ovStart();
+}
+IC.book=`<svg viewBox='0 0 24 24'><path d='M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z'/><path d='M8 17h10'/></svg>`;
+const LG=jget(uk('bbl'),[]);
+const logRun=(ok,s)=>{LG.push({id:st.n,d:st.lv.d,dif:st.lv.dif,used:st.used,B:st.lv.B,wrong:st.wrong,hints:st.hints,ver:st.ver,sec:Math.round(tel()/1000),ok,s,t:Date.now()});if(LG.length>300)LG.shift();jset(uk('bbl'),LG);};
+const cp=t=>{try{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const k=document.execCommand('copy');a.remove();return k}catch(e){return false}};
+const cpLog=()=>{$('#settings .ft').textContent=cp(JSON.stringify(LG))?'已複製紀錄，貼給設計者就好':'這個環境無法複製'};
+const disc=r=>{S.cx=S.cx||[];const nw=[];r.forEach(o=>{if(!S.cx.includes(o)){S.cx.push(o);nw.push(o)}});saveS();return nw};
+const dlg=h=>{const e=$('#dlg');e.innerHTML=h;e.hidden=false;sfx('open')};
+const closeDlg=()=>{const e=$('#dlg');e.hidden=true;e.innerHTML='';sfx('close')};
+// 分級提示：每條規則先給「觀察方向」，再按一次才公布規則；已驗證出來的規則會跳過；全部找出來就提醒換個順序
+const HG=[[[0,1,2,3],'先觀察：亮格是不是「整體」朝同一個方向移動？移出邊界的格子怎麼了？'],[[4,5,27,73,74,75],'先觀察：圖案的左右（或上下）位置是不是對調了？'],[[6,19,30,7,29],'先觀察：整個圖案是不是像被轉了一個角度，或翻了面？'],[[8],'先觀察：亮格和暗格是不是互相換過來了？'],[[9,10,11,12],'先觀察：亮格是不是像掉落一樣，全部貼向某一邊？'],[[35,32,34,15,31],'先觀察：亮格周圍有沒有長出新的亮格，或有些亮格被消掉？'],[[16,17,39,40],'先觀察：圖案的左右（或上下）是不是變得對稱了？'],[[28,66,67,68,69],'先觀察：圖案像不像被對折，重疊的地方有什麼變化？'],[[42,43,44,45,70,71,72,76,77,78,79,80],'先觀察：有沒有「固定位置」的格子（整列、整欄、外圈、棋盤）被留下或清掉？'],[[26,58,37,59,60,61,62,63,64,65],'先觀察：每一列（或每個亮格）是不是往旁邊多出了一份，或錯開了？'],[[25,53,54,55,56,57],'先觀察：是不是只有某一圈的格子在轉動，其他圈都沒動？'],[[20,46],'先觀察：哪一欄（列）的亮格比較多？它們的位置有沒有重新排過？'],[[38],'先觀察：每個格子周圍的鄰居數量，和它之後亮不亮有什麼關係？'],[[22,23,24,51,52,82,83],'先觀察：顏色有沒有變？是整體換色、只留某一色，還是兩色互換？'],[[48,81,49],'先觀察：同一欄（列）裡的顏色順序有沒有被重新排過？或是全部變成同一種顏色？']];
+const h1=o=>(HG.find(g=>g[0].includes(o))||[0,'先觀察：輸入和輸出之間，亮格的位置和顏色有什麼不同？'])[1];
+const hintPlan=()=>{const vk=st.vok||[],hs=st.hs=st.hs||{},pend=st.lv.rule.filter(o=>!vk.includes(o));if(!pend.length)return{all:1};for(const o of pend){const g=hs[o]||0;if(g<2)return{o,stage:g+1}}return{done:1}};
+const hintTot=()=>2*st.lv.d;
+const hintLines=()=>{const hs=st.hs||{};return st.lv.rule.map((o,i)=>{const g=hs[o]||0;return g?`<div class='hl'><b>第 ${i+1} 步</b>：${g==2?`<b>${OPS[o][0]}</b><br><small>${DS[o]}</small>`:`<small>${h1(o)}</small>`}</div>`:''}).join('')};
+const hintH=()=>st.hints&&st.mode!='rv'?`<div class='sd'><b>提示</b><small>（用過提示，最高 2 顆星）</small>${hintLines()}</div>`:'';
+const hintAskH=(pl,tot,left)=>`<div class='dc'><div class='dh'>${IC.bulb}使用提示？</div><p>這一關共有 ${tot} 次提示，還剩 <b>${left}</b> 次。<br>${pl.stage==1?'這一次會先給你<b>觀察方向</b>，再按一次才會公布規則。':'這一次會<b>公布規則</b>。'}<br>用了提示，這一關最高只能拿 <b>2 顆星</b>喔。</p><div class='db'><button onclick='closeDlg()'>取消</button><button class='p' onclick='useHint()'>確認使用</button></div></div>`;
+const hintShowH=()=>`<div class='dc'><button class='dx' onclick='closeDlg()' aria-label='關閉'>✕</button><div class='dh'>${IC.bulb}提示</div>${hintLines()}<small>已使用 ${st.hints} / ${hintTot()} 次提示，這一關最高 2 顆星</small></div>`;
+function hint(){use('hint');if(st.mode=='rv')return;const pl=hintPlan(),tot=hintTot(),left=tot-st.hints;
+ if(pl.all)return dlg(`<div class='dc'><button class='dx' onclick='closeDlg()' aria-label='關閉'>✕</button><div class='dh'>${IC.bulb}提示</div><p>你已經把<b>所有規則</b>都驗證出來了！<br>如果嘗試後還是沒通關，可以<b>換個順序</b>看看。</p></div>`);
+ if(left<=0||pl.done)return showHints();
+ dlg(hintAskH(pl,tot,left))}
+function useHint(){const pl=hintPlan();if(pl.o==null)return showHints();st.hints++;st.hs[pl.o]=pl.stage;buzz(15);render();showHints()}
+function showHints(){dlg(hintShowH())}
+
+
+function share(){
+ const lv=st.lv,k=SV[st.n]||0,t=`黑箱實驗室　今日挑戰 ${String(st.n).slice(1)}
+難度 ${lv.dif}/10　${'★'.repeat(k)}${'☆'.repeat(3-k)}
+實驗 ${st.used}/${lv.B}　提示 ${st.hints}　答錯 ${st.wrong}
+${location.href}`;
+ if(navigator.share)navigator.share({text:t}).catch(()=>{});else{st.msg=cp(t)?'<small>已複製結果，可以貼給朋友。</small>':'<small>無法複製，請直接截圖分享。</small>';render()}
+}
+const SMP=[0,1,1,1,0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0];
+function rCodex(){
+ const cx=S.cx||[];
+ $('#codex').innerHTML=`<nav><button onclick='go(0)' aria-label='返回'>‹</button><div class='tt'>規則圖鑑</div><span style='width:44px'></span></nav><p class='sub' style='margin:10px 0 16px'>已發現 ${cx.filter(i=>ORD.includes(i)).length} / ${ORD.length} 條規則。通關含有該規則的關卡，或在拆解驗證裡驗證它，就會解鎖。點一下規則看示範。</p>`+ORD.map(i=>[OPS[i],i]).map(([o,i],p)=>cx.includes(i)?`<div class='st cx'><p><b>${p+1}. ${o[0]}</b><br><small>${DS[i]}</small></p>${dmH(i,92)}</div>`:`<div class='st lk'><b>?</b><p>${p+1}. 尚未發現</p></div>`).join('');
+}
+IC.bulb=`<svg viewBox='0 0 24 24'><path d='M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z'/></svg>`;
+let TX=0,TQ='';
+const rcH=()=>{const cx=S.cx||[],vk=st.vok,no=st.vno,q=TQ.trim(),ord=ORD.filter(o=>cx.includes(o)&&okOp(o)&&(!q||OPS[o][0].includes(q)));return ord.length?ord.map(o=>`<button class='rc${vk.includes(o)?' vk':''}${no.includes(o)?' no':''}' onclick='useRule(${o})'>${vk.includes(o)?'✓ ':no.includes(o)?'✗ ':''}${OPS[o][0]}</button>`).join(''):`<small>${q?'找不到符合的規則':'通關或驗證過的規則會收藏在這裡，點一下就能自動套用'}</small>`};
+const trayList=()=>{const r=$('#tray .rs');if(r)r.innerHTML=rcH()};
+const tray=()=>{const old=$('#tray .rs'),sl=old?old.scrollLeft:0,stp=old?old.scrollTop:0;
+ $('#tray').innerHTML=`<div class='dk${TX?' ex':''}'><div class='th'><b>我的規則</b><input id='tq' type='search' placeholder='搜尋規則' value="${TQ.replace(/"/g,'&quot;')}" oninput='TQ=this.value;trayList()'><button class='tx' onclick='TX=!TX;use("tx");tray()'>${TX?'收合 ▾':'展開 ▴'}</button></div><div class='rs'>${rcH()}</div></div>`;
+ const nw=$('#tray .rs');if(nw){nw.scrollLeft=sl;nw.scrollTop=stp}fixTh()};
+// 點規則自動套用：沒有分步驟＝直接在結果格上轉換（有動畫）；有分步驟＝填下一個步驟格
+function useRule(o){
+ if(st.anim||st.mode=='rv')return;snap();use('rule');sfx('apply');
+ const f=OPS[o][1],m=st.mode;let k,a,put;
+ if(m=='lab'){
+  if(st.mid.length){
+   const i=st.mid.findIndex(g=>!g.some(v=>v));
+   if(i<0){const ok=key(f(st.mid[st.mid.length-1]))==key(st.go);st.lf=ok?'gn':'rd';st.msg=ok?`<b class='ok'>✔ 一路套用下來，和機器輸出一致</b>`:`<b>✘ 這樣的結果和機器輸出不同</b>`;buzz(ok?20:[30,30,30]);render();setTimeout(()=>{if(st.lf){st.lf=null;if(!st.anim)render()}},1600);return}
+   k=i+1;a=i?st.mid[i-1]:st.gi;put=b=>st.mid[i]=b;
+  }else{k=0;a=st.gi;put=b=>{st.gi=b;st.go=Z();st.cur=null}}
+ }else if(m=='ver'){k=1;a=st.vq;put=b=>{st.va=b;st.vr=null;st.vlast=o}}
+ else{const t=st.tg,i=t.findIndex(g=>!g.some(v=>v)),j=i<0?t.length-1:i;k=j+1;a=i<0?t[j]:j?t[j-1]:st.lv.te;put=b=>{t[j]=b;st.fr=null}}
+ if(!a.some(v=>v)){st.msg='上一格還是空的，先畫一些格子，或先填上一步';return render()}
+ const b=f(a);st.anim=1;st.msg='';st.lf=null;put(a.slice());render();
+ const el=$(`#lab .g[data-k='${k}']`);
+ let e=0;try{e=el?fx(o,a,b,el):0}catch(x){}setTimeout(()=>{st.anim=0;put(b);buzz(10);render()},e+60);
+}
+// 解鎖新規則的慶祝
+let cq=[],dm=0;
+// 過關慶祝：星星依序彈出、用時、新紀錄、下一步的提示與分頁進度
+let WN=[];
+const winGo=a=>{closeDlg();const w=WN;WN=[];if(w.length)celebrate(w);else if(a==1)(typeof st.n=='string'?cuNext():mv(1))};
+const rankP=r=>Math.max(1,Math.round(100*Math.pow(Math.min(r,1),1.5))),rankName=p=>p<=2?'傳奇':p<=10?'專家':p<=30?'高手':p<=85?'普通人':'無人能敵';
+const rankTxt=r=>{const p=Math.max(1,Math.round(100*Math.pow(Math.min(r,1),1.5)));return p<=2?`🏆 你是前 ${p}% 的傳奇！`:p<=10?`🌟 你是前 ${p}% 的專家！`:p<=30?`💪 你是前 ${p}% 的高手！`:p<=85?`😊 你是 ${p}% 的普通人`:`😎 你是倒數 ${Math.max(1,100-p)}%，你已無人能敵`};
+function winDlg(s,sec,pt,nw,was){
+ const n=st.n,num=typeof n=='number',t=num?n/10000|0:0,has=nw&&nw.length;WN=nw||[];
+ S.bt=S.bt||{};const cuS=typeof n=='string'&&n[0]=='c',best=cuS?null:S.bt[n],rec=best!=null&&sec<best;if(!cuS&&(best==null||sec<best)){S.bt[n]=Math.round(sec);saveS()}if(s==3&&!cuS){S.r3=S.r3||{};const o3=S.r3[n];if(!o3||sec<o3.sec){S.r3[n]={sec:Math.round(sec),pt};saveS()}}
+ const ttl=['','過關了！','漂亮！','完美過關！'][s],tip=s==3?'沒用提示、又在標準時間內，滿星！':st.hints?'這關用過提示，最高 2 顆星；下次試試不看提示。':`再快一點（${fmt(pt*1000)} 內）就能拿滿 3 顆星。`;
+ let pr='';if(num&&t<4){const c=clearedIn(t),u=UNL[t+1];pr=!was&&c==u?`🔓 <b>「${TN5[t+1]}」分頁開放了！</b>`:c<u?`「${TN5[t]}」已通關 ${c} / ${u}，通關後開放「${TN5[t+1]}」`:''}
+ dlg(`<div class='dc' style='text-align:center'><div style='font-size:15px;color:var(--mut)'>${cuS?'自訂模式':was?(rec?'✨ 新紀錄！':'再次通關'):'首次通關'}</div><div style='font-size:24px;font-weight:800;margin:4px 0'>${ttl}</div><div style='font-size:40px;letter-spacing:6px;margin:6px 0'>${[1,2,3].map(i=>`<span style='display:inline-block;color:${i<=s?'var(--yl)':'var(--off)'};animation:bn .5s both;animation-delay:${.3+i*.25}s'>★</span>`).join('')}</div><p style='margin:6px 0'>用時 <b>${fmt(sec*1000)}</b>${was&&!rec&&best!=null?`　最佳 ${fmt(best*1000)}`:''}</p><p style='margin:6px 0;font-size:14px;color:var(--mut)'>${tip}</p>${s==3?`<p style='margin:8px 0;font-weight:800;font-size:17px'>${rankTxt(sec/pt)}<br><small style='font-weight:400;color:var(--mut)'>（依用時估算）</small></p>`:''}${has?`<p style='margin:8px 0'>✦ 解鎖了 <b>${nw.length}</b> 條新規則</p>`:''}${pr?`<p style='margin:8px 0;font-size:14px'>${pr}</p>`:''}<div class='db' style='margin-top:14px'><button onclick='winGo(0)'>${has?'查看新規則 ✦':'看解答'}</button>${(num||cuS)&&!has?`<button class='p' onclick='winGo(1)'>${cuS?'下一題':'下一關'} ›</button>`:''}</div></div>`);
+ confetti();winSfx(s);
+}
+function celebrate(a){cq.push(...a);if($('#cele').hidden)nextCele()}
+function nextCele(){
+ const c=$('#cele'),o=cq.shift();
+ if(o==null){c.hidden=true;c.innerHTML='';return}
+ c.hidden=false;
+ c.innerHTML=`<div class='cc'><div class='cs'>✦ 新規則解鎖 ✦</div><h2>${OPS[o][0]}</h2><p>${DS[o]}</p>${dmH(o,104)}<button class='big p' style='width:100%' onclick='nextCele()'>${cq.length?'看下一個':'收進我的規則'}</button></div>`;
+ confetti();buzz(31);setTimeout(()=>{const e=$('#cele .dmc');if(e)demoAll(o,e)},700);
+}
+function confetti(){
+ if(!S.anim)return;
+ const c=$('#cele'),col=['var(--acc)','#f2b705','#2eb872','#4c8dff','#fff'];
+ for(let i=0;i<56;i++){const e=document.createElement('i'),a=Math.random()*6.28,v=140+Math.random()*240;e.className='cf';e.style.cssText=`left:50%;top:38%;background:${col[i%5]}`;c.append(e);
+  e.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v+300}px) rotate(${Math.random()*900}deg)`,opacity:0}],{duration:1500+Math.random()*1000,easing:'cubic-bezier(.15,.7,.3,1)',fill:'forwards'}).onfinish=()=>e.remove()}
+}
+function demo(i,el,cb){if(el.dataset.b)return;el.dataset.b=1;const c=el.classList.contains('kc'),a=c?smpCol(i):smpOf(i),sk=K;K=c?3:1;const b=OPS[i][1](a);let e=900;try{e=fx(i,a,b,el)}catch(x){}K=sk;setTimeout(()=>{el.getAnimations().forEach(x=>x.cancel());el.innerHTML=cellsH(b,0,c);setTimeout(()=>{el.innerHTML=cellsH(a,0,c);delete el.dataset.b;cb&&cb()},1200)},e+60)}
+function demoAll(i,r,cb){const d=[...r.querySelectorAll('.dm')].filter(e=>!e.dataset.b);if(!d.length)return;let n=d.length;d.forEach(e=>demo(i,e,()=>{--n||cb&&cb()}))}
+const brushH=()=>`<span class='bru'>${Array.from({length:K},(_,i)=>`<button class='bs c${i+1}${BR==i+1?' on':''}' onclick='setBrush(${i+1})' aria-label='顏色 ${i+1}'></button>`).join('')}</span>`;
+const setBrush=c=>{use('brush');BR=c;render()};
+const SMPC=[1,1,2,0,0,0,3,2,0,0,0,3,1,1,0,0,0,0,2,0,0,0,0,0,0];
+const SMP7=[0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,1,1,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1],SMPX={56:SMP7,57:SMP7,10:[0,0,0,0,0,0,0,0,1,0,0,1,1,1,0,0,1,1,1,0,0,1,1,1,0],31:[0,1,1,1,0,0,1,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0],34:[1,0,0,0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,1],38:[0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0]};
+const isC=i=>(OPS[i][2]||'')[0]=='c',smpOf=i=>isC(i)?SMPC:SMPX[i]||SMP,smpCol=i=>{if(isC(i))return SMPC;let k=0;return smpOf(i).map(v=>v?1+k++%3:0)},dmH=(i,w)=>{const mk=col=>{const s=col?smpCol(i):smpOf(i),n=Math.round(Math.sqrt(s.length));return`<div class='g o dm${col?' kc':''}' style='--gw:${w}px;--n:${n}' onclick='demoAll(${i},this.parentNode)'>${cellsH(s,0,col)}</div>`};return`<div class='dmc'>${isC(i)?'':mk(0)}${OPS[i][2]=='b'?'':mk(1)}</div>`};
+function setBs(v){S.bs=v;saveS();Object.keys(LV).forEach(k=>delete LV[k]);rSet()}
+function levelNote(n){
+ if(typeof n!='number'||st.lv.intro==null)return;S.nb=S.nb||[];const k='i'+n;if(S.nb.includes(k))return;S.nb.push(k);saveS();
+ dlg(`<div class='dc'><div class='dh'>新規則登場</div><p>這一關有一條<b>你還沒認識的新規則</b>，所以先用 <b>1</b> 道工序，好好認識它。</p><div class='db'><button class='p' onclick='closeDlg()'>開始</button></div></div>`)
+}
+function rDemo(){
+ $('#demo').innerHTML=`<nav><button onclick='go(2)' aria-label='返回'>‹</button><div class='tt'>規則動畫展示</div><span style='width:44px'></span></nav><p class='sub' style='margin:10px 2px 12px'>審核用：不看解鎖狀態，列出全部 ${ORD.length} 條規則。點任一張卡播放，或一次全部播放。</p><button class='big p' style='width:100%;margin-bottom:12px' onclick='playAll(0)'>全部依序播放</button>`
+ +ORD.map(i=>[OPS[i],i]).map(([o,i],p)=>`<div class='st cx' id='dm${i}'><p><b>${p+1}. ${o[0]}</b>${o[2]?`<small>　${o[2]=='b'?'單色專用':'彩色專用'}</small>`:''}<br><small>${DS[i]}</small></p>${dmH(i,92)}</div>`).join('');
+}
+function playAll(p){
+ if(p>=ORD.length||$('#demo').hidden)return;
+ const i=ORD[p],c=$('#dm'+i);if(!c)return;
+ c.scrollIntoView({block:'center',behavior:'smooth'});
+ setTimeout(()=>demoAll(i,c.querySelector('.dmc'),()=>setTimeout(()=>playAll(p+1),400)),350);
+}
+function boot(){theme();if(!S.seen){S.seen=1;saveS()}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}document.body.append($('#tools'));if(REG.cloud&&CLOUD_CFG)cloudInit().then(()=>cloudSync()).catch(e=>errLog(e,'cloudBoot'));go(0)}
+boot();
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script></body>
+</html>
