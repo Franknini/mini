@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-title" content="怪客食堂">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>怪客食堂</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;900&display=block">
 <script>(function(){try{var c=JSON.parse(localStorage.getItem('gkst4cfg')||'{}'),t=c.theme,d=document.documentElement;d.dataset.mode=t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(c.light==='mint'||c.light==='berry')d.dataset.lt=c.light}catch(e){}})()</script>
@@ -672,8 +672,8 @@ async function doInstall(){if(!$('#msg')){const d=document.createElement('div');
 if(DIP){DIP.prompt();DIP.userChoice.finally(()=>{DIP=null});return}
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 if(ios){msg('點瀏覽器的「分享」按鈕,再選「加入主畫面」',5000);return}
-const bad=[];for(const u of['manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','sw.js']){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)bad.push(u)}catch(e){bad.push(u)}}
-if(bad.length){msg('缺少檔案:'+bad.join(', ')+'。請確認這些檔案有上傳到 GitHub(icons 資料夾也要)',8000);return}
+const bad=[];for(const u of['manifest.webmanifest','icon-192.png','icon-512.png','sw.js']){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)bad.push(u)}catch(e){bad.push(u)}}
+if(bad.length){msg('缺少檔案:'+bad.join(', ')+'。請確認這些檔案都有上傳到 GitHub',8000);return}
 const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
 if(!reg){msg('離線功能還沒啟動,請重新整理頁面後再試一次',5000);return}
 msg('請從瀏覽器選單選「安裝應用程式」或「加到主畫面」',5000)}
@@ -885,7 +885,7 @@ function i18nNode(n){if(LI===-1)return;
   let r;if(v.trim()==='奶油'&&p.nodeName==='BUTTON'&&p.querySelector(':scope>i'))r=LI>=0?['Cream','クリーム','크림'][LI]:v;else r=trText(v);I18N_DONE.set(n,r);if(r!==v)n.nodeValue=r}
  else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.nodeName)){if(n.closest&&n.closest('.gpop,.langb'))return;['title','aria-label','placeholder'].forEach(a=>{const v=n.getAttribute&&n.getAttribute(a);if(v&&HAN.test(v))n.setAttribute(a,trText(v))});[...n.childNodes].forEach(i18nNode)}}
 function i18nSet(id){const M={'zh-TW':-1,'zh-CN':-2,'en':0,'ja':1,'ko':2};LGID=M[id]!==undefined?id:'zh-TW';LI=M[LGID];i18nBuild();document.documentElement.lang={'zh-TW':'zh-Hant','zh-CN':'zh-Hans',en:'en',ja:'ja',ko:'ko'}[LGID];document.title=LI===-1?'怪客食堂':trText('怪客食堂')}
-Object.assign(I18N_T,{"缺少檔案:{}。請確認這些檔案有上傳到 GitHub(icons 資料夾也要)": ["Missing files: {}. Make sure they were uploaded to GitHub (including the icons folder)", "ファイルが見つかりません:{}。GitHubにアップロードされているか確認してください(iconsフォルダも)", "누락된 파일: {}. GitHub에 업로드했는지 확인하세요 (icons 폴더 포함)"], "離線功能還沒啟動,請重新整理頁面後再試一次": ["Offline mode isn’t active yet. Please refresh the page and try again", "オフライン機能がまだ有効ではありません。ページを再読み込みしてもう一度お試しください", "오프라인 기능이 아직 켜지지 않았어요. 페이지를 새로고침한 뒤 다시 시도해 주세요"], "📲 安裝到桌面": ["📲 Install to home screen", "📲 ホーム画面に追加", "📲 홈 화면에 설치"], "點瀏覽器的「分享」按鈕,再選「加入主畫面」": ["Tap your browser’s Share button, then choose “Add to Home Screen”", "ブラウザの「共有」ボタンから「ホーム画面に追加」を選んでください", "브라우저의 공유 버튼을 누른 뒤 ‘홈 화면에 추가’를 선택하세요"], "請從瀏覽器選單選「安裝應用程式」或「加到主畫面」": ["Use your browser menu and choose “Install app” or “Add to Home screen”", "ブラウザのメニューから「アプリをインストール」または「ホーム画面に追加」を選んでください", "브라우저 메뉴에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 선택하세요"]});
+Object.assign(I18N_T,{"缺少檔案:{}。請確認這些檔案都有上傳到 GitHub": ["Missing files: {}. Make sure all of them were uploaded to GitHub", "ファイルが見つかりません:{}。すべてGitHubにアップロードされているか確認してください", "누락된 파일: {}. 모두 GitHub에 업로드했는지 확인하세요"], "離線功能還沒啟動,請重新整理頁面後再試一次": ["Offline mode isn’t active yet. Please refresh the page and try again", "オフライン機能がまだ有効ではありません。ページを再読み込みしてもう一度お試しください", "오프라인 기능이 아직 켜지지 않았어요. 페이지를 새로고침한 뒤 다시 시도해 주세요"], "📲 安裝到桌面": ["📲 Install to home screen", "📲 ホーム画面に追加", "📲 홈 화면에 설치"], "點瀏覽器的「分享」按鈕,再選「加入主畫面」": ["Tap your browser’s Share button, then choose “Add to Home Screen”", "ブラウザの「共有」ボタンから「ホーム画面に追加」を選んでください", "브라우저의 공유 버튼을 누른 뒤 ‘홈 화면에 추가’를 선택하세요"], "請從瀏覽器選單選「安裝應用程式」或「加到主畫面」": ["Use your browser menu and choose “Install app” or “Add to Home screen”", "ブラウザのメニューから「アプリをインストール」または「ホーム画面に追加」を選んでください", "브라우저 메뉴에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 선택하세요"]});
 i18nSet(cfg().lang||'zh-TW');
 
 new MutationObserver(ms=>ms.forEach(m=>m.type=='characterData'?(i18nNode(m.target),emFix(m.target)):m.addedNodes.forEach(n=>{i18nNode(n);emFix(n)}))).observe(document.body,{childList:true,subtree:true,characterData:true});
