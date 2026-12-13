@@ -280,7 +280,7 @@ h1 .im{width:1.35em;height:1.35em;vertical-align:-.25em}.ei{width:1.5em;height:1
 .home button[onclick="showDex()"] .im,.home button[onclick="showSet()"] .im,.home button[onclick="showPrac()"] .im{vertical-align:baseline}
 .mfs{width:34px;height:34px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:10px;flex:none}.mfs svg{width:20px;height:20px}
 .mfl,.mce,.mfsx,.mtg{display:none}.mfl,.mce{position:absolute;pointer-events:none;z-index:0}
-.mcard.fs .mfl,.mcard.fs .mce{display:block}
+.mfl,.mce{display:none!important}
 .mfl{background:linear-gradient(var(--wood),var(--woodd))}.mce{background:color-mix(in srgb,var(--ink) 16%,transparent)}
 .mfl.d{left:0;right:0;bottom:0;height:18px}.mfl.u{left:0;right:0;top:0;height:18px}.mfl.l{top:0;bottom:0;left:0;width:18px}.mfl.r{top:0;bottom:0;right:0;width:18px}
 .mce.d{left:0;right:0;bottom:0;height:10px}.mce.u{left:0;right:0;top:0;height:10px}.mce.l{top:0;bottom:0;left:0;width:10px}.mce.r{top:0;bottom:0;right:0;width:10px}
@@ -293,6 +293,9 @@ h1 .im{width:1.35em;height:1.35em;vertical-align:-.25em}.ei{width:1.5em;height:1
 .mcard.fs .mtg{display:flex;margin:0 auto;width:56px;height:26px;padding:0;align-items:center;justify-content:center;border-radius:99px}.mtg svg{transition:transform .25s}
 .mcard.fs #mtray.min .mtg svg{transform:rotate(180deg)}.mcard.fs #mtray.min .mtt,.mcard.fs #mtray.min .mfoods{display:none!important}
 .mcard.fs .mtt{margin:2px 0 4px!important;font-size:12px}
+.mfi{display:flex;flex-direction:column;align-items:center;pointer-events:none;transition:transform .35s}
+.mcard.fs #mtray[data-q="r"] .mfi{transform:rotate(-90deg)}.mcard.fs #mtray[data-q="l"] .mfi{transform:rotate(90deg)}.mcard.fs #mtray[data-q="u"] .mfi{transform:rotate(180deg)}
+.mfood{position:absolute;left:0;top:0;width:54px;height:54px;pointer-events:none;z-index:3;will-change:transform}.mfood .im{width:54px;height:54px}
 #ib{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:99999;background:#fff7e2;border:2px solid #e8c48a;border-radius:18px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px #0006;color:#4a2c14;font-weight:700}#ib img{width:42px;height:42px;flex:none}#ib span{flex:1;font-size:13.5px;line-height:1.35}#ib button{flex:none;border:0;border-radius:12px;padding:9px 12px;font:inherit;font-size:13px;font-weight:800;color:#4a2c14;background:#f1dcb0}#ib .ibp{background:#ff8a3d;color:#fff}
 </style></head><body><div id="app"></div>
 <script>
@@ -735,14 +738,15 @@ function resetFoodPerm(){setFoodPerm([0,1,2,3,4,5,6,7])}
 function foodSetup(Pn,seed,mi){const [like,hate]=MXD[mi],n=Math.max(2,Pn.cnt[0]),r=mb(seed+7777),sh=a=>a.map(x=>[r(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),oth=sh([0,1,2,3,4,5,6,7].filter(k=>k!=like&&k!=hate)),act=sh([like,hate,...oth.slice(0,n-2)]),perm=act.concat(oth.slice(n-2));setFoodPerm(perm);Pn.fl=perm.indexOf(like);Pn.fh=perm.indexOf(hate)}
 let MS={};
 /* ===== 陀螺儀:傾斜→怪客往那邊偏;搖晃→被甩飛。設定裡可關閉 ===== */
+const GYIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const GY={x:0,g:0,sx:0,sy:1,m:1,rot:0,lean:0,on:0,got:0,cd:0,h:0};
 const gyOn=()=>GY.on,gyA=()=>Math.abs(GY.g)>4?.0045*Math.sin(GY.g*Math.PI/180):0;
 function gyReq(){gyStop();if(cfg().gyro===0)return;const T=[window.DeviceMotionEvent,window.DeviceOrientationEvent].map(D=>D&&D.requestPermission?D.requestPermission().catch(()=>'denied'):'granted');
 Promise.all(T).then(r=>{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);if(!document.querySelector('.mcard')||(ios&&r.some(x=>x!=='granted')))return;GY.on=1;GY.got=0;addEventListener('deviceorientation',gyO);addEventListener('devicemotion',gyM);GY.h=setTimeout(()=>{if(GY.on&&!GY.got&&navigator.maxTouchPoints>0&&document.querySelector('.mcard'))monToast('偵測不到陀螺儀(瀏覽器沒開放感測器)')},2500)}).catch(()=>{})}
 function gyStop(){GY.on=0;GY.x=0;GY.g=0;GY.sx=0;GY.sy=1;GY.m=1;GY.rot=0;clearTimeout(GY.h);removeEventListener('deviceorientation',gyO);removeEventListener('devicemotion',gyM)}
 function gyO(e){if(e.gamma==null)return;GY.got=1;const a=(screen.orientation&&screen.orientation.angle)||0,g=a==90?-e.beta:a==270?e.beta:a==180?-e.gamma:e.gamma;GY.g=Math.max(-75,Math.min(75,g));GY.x=Math.max(-1,Math.min(1,g/35));const B=e.beta*Math.PI/180,Gm=e.gamma*Math.PI/180,dx=Math.cos(B)*Math.sin(Gm),dy=Math.sin(B),A=a*Math.PI/180;GY.sx=dx*Math.cos(A)+dy*Math.sin(A);GY.sy=-dx*Math.sin(A)+dy*Math.cos(A);GY.m=Math.hypot(GY.sx,GY.sy)}
-function gyM(e){GY.got=1;const l=e.acceleration&&e.acceleration.x!=null?e.acceleration:null,g=e.accelerationIncludingGravity,s=l||g;if(!s||MS.i===undefined)return;const m=l?Math.hypot(l.x,l.y,l.z||0):Math.abs(Math.hypot(g.x,g.y,g.z||0)-9.8),t=performance.now();if(m<16||t<GY.cd||MS.grab||MS.drag||MS.busy)return;GY.cd=t+900;gyThrow(s.x||0,m)}
-function gyThrow(ax,m){monTouch();const k=Math.min(1,m/40);MS.fly=1;MS.jf=0;MS.vx=(ax>=0?-1:1)*(1+k*1.6);MS.vy=.5+k*.9;monFace(1,'mwig',0);monSay(rnd(['哇啊~地震了嗎?!','別搖我啦~','被甩飛啦!']));sfx('pick');vib([25]);const c=cntOf(MS.m,MS.i);c.shake=(c.shake||0)+1;monFirst('shake','被搖晃甩飛')}
+function gyM(e){GY.got=1;const l=e.acceleration&&e.acceleration.x!=null?e.acceleration:null,g=e.accelerationIncludingGravity,s=l||g;if(!s||MS.i===undefined)return;const m=l?Math.hypot(l.x,l.y,l.z||0):Math.abs(Math.hypot(g.x,g.y,g.z||0)-9.8),t=performance.now();if(m<16||t<GY.cd||MS.grab||MS.drag||MS.busy)return;GY.cd=t+900;let dx=null,dy=null;if(l){const sg=GYIOS?-1:1,A=((screen.orientation&&screen.orientation.angle)||0)*Math.PI/180,ax=l.x*sg,ay=-l.y*sg;dx=ax*Math.cos(A)+ay*Math.sin(A);dy=-ax*Math.sin(A)+ay*Math.cos(A)}gyThrow(s.x||0,m,dx,dy)}
+function gyThrow(ax,m,dx,dy){monTouch();MS.selfV=0;const k=Math.min(1,m/40);MS.fly=1;MS.jf=0;if(MS.fs){const gv=monGv();let n=dx==null?0:Math.hypot(dx,dy),sp=.9+k*2.1;if(n>.001){MS.vx=-dx/n*sp;MS.vy=dy/n*sp}else{MS.vx=-gv.ux*sp*.4;MS.vy=gv.uy*sp*-1}MS.cs=0}else{MS.vx=(ax>=0?-1:1)*(1+k*1.6);MS.vy=.5+k*.9}monFace(1,'mwig',0);monSay(rnd(['哇啊~地震了嗎?!','別搖我啦~','被甩飛啦!']));sfx('pick');vib([25]);const c=cntOf(MS.m,MS.i);c.shake=(c.shake||0)+1;monFirst('shake','被搖晃甩飛')}
 const EXR={sleep:6,dizzy:7,shy:8,sq:9},MCL=['mhop','mshake','meat','mwig','mjump','mlift','mlook','fsleep','fdizzy','fshy'];
 const monImg=(i,e,c)=>IMG['m'+i+'_'+e]?`<img class="${c||''}" src="${IMG['m'+i+'_'+e]}" alt="">`:MON[i][0],monSave=()=>{if(MS.m)setCfg('mx',MS.m)};
 function showMon(i){gyReq();resetFoodPerm();MS={i,m:mxs(),taps:[],busy:0,mx:0,my:0,vx:0,vy:0,fd:1,last:Date.now(),is:0,tick:0,tl:0,fly:0,grab:0,asleep:0,dz:0};const mo=MON[i];cntOf(MS.m,i);
@@ -750,30 +754,56 @@ ovOpen(`<div class="card mcard" style="text-align:left"><div class="mtop"><butto
 <div id="mstage" class="mstage"><i id="mfl" class="mfl d"></i><i id="mce" class="mce u"></i><div id="msay" class="msay"></div><button id="mfsx" class="mfsx" onclick="monFs(0)" aria-label="縮回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><div id="mpic" class="mpic" onpointerdown="monDown(event)"><div class="mpf" id="mpf"><div class="mps" id="mps"><div class="mpi" id="mpi">${monImg(i,0,'mbig')}</div><div class="mw" id="mw"></div></div></div></div></div>
 <p class="sub" style="font-size:12px;margin:5px 0 0;text-align:center">長按怪客可以拖移:往上拖是舉高高,快速甩開牠會飛出去!手機傾斜或搖晃,牠也會偏過去、被甩飛(可在設定關閉陀螺儀)。</p>
 <div class="mbar"><i id="mbi"></i></div><div class="sub" id="mbt" style="font-size:12px;text-align:center"></div>
-<div id="mtray" class="mtray"><button class="mtg" onclick="monTray()" aria-label="收合食材"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><b class="mtt" style="display:block;margin:10px 0 4px">🍽️ 食物(按住拖到怪客身上)</b><div class="mfoods">${ATTRS[0].vals.map((v,k)=>`<button class="mfd" onpointerdown="monDrag(event,${k})">${ic('a0_'+k,v[0])}<small>${v[1]}</small></button>`).join('')}</div></div>
+<div id="mtray" class="mtray"><button class="mtg" onclick="monTray()" aria-label="收合食材"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><b class="mtt" style="display:block;margin:10px 0 4px">🍽️ 食物(按住拖到怪客身上)</b><div class="mfoods">${ATTRS[0].vals.map((v,k)=>`<button class="mfd" onpointerdown="monDrag(event,${k})"><span class="mfi">${ic('a0_'+k,v[0])}<small>${v[1]}</small></span></button>`).join('')}</div></div>
 <div class="mpref" id="mpref"></div><p class="sub" style="font-size:12px;margin:10px 0 2px">💗 每升一個等級好感度會解鎖更多對話喔!通關遇到牠的關卡、達成隱藏成就、第一次做出牠喜歡的互動,都能提升好感度。</p><div id="mach" class="mach"></div><button class="big" style="width:100%;margin-top:10px" onclick="monClose()">回到圖鑑</button></div>`);
 monUpd();monStart()}
-function monClose(){monStop();if(document.fullscreenElement)try{document.exitFullscreen()}catch(e){}showDex()}
+function monClose(){monStop();showDex()}
 function monFs(on){const c=document.querySelector('.mcard');if(!c)return;MS.fs=on?1:0;c.classList.toggle('fs',!!on);const tr=$('#mtray');if(tr)tr.classList.remove('min');
-if(on){const d=document.documentElement;if(d.requestFullscreen&&!document.fullscreenElement)try{d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}}else if(document.fullscreenElement)try{document.exitFullscreen().catch(()=>{})}catch(e){}
+if(MS.fb){MS.fb.forEach(f=>f.el&&f.el.remove());MS.fb=[]}
 MS.mx=0;MS.my=0;MS.vx=MS.vy=0;MS.fly=0;GY.rot=0;MS.fq='d';monRoom()}
+/* ===== 全螢幕房間:2D 重力、追食物/躲食物、拋食物 ===== */
+function monGv(){if(gyOn()&&GY.got){const m=GY.m;return{ux:m>.05?GY.sx/m:0,uy:m>.05?GY.sy/m:1,G:.0022*Math.min(1,m*1.6),m}}return{ux:0,uy:1,G:.0022,m:1}}
+function monNear(cx,cy){let b=null,bd=1e9;(MS.fb||[]).forEach(f=>{const d=Math.hypot(f.x-cx,f.y-cy);if(d<bd){bd=d;b=f}});return b}
+function monTarget(sr,cx,cy){if(MS.drag&&MS.inSt)return{x:MS.px-sr.left,y:MS.py-sr.top,kind:MS.kind,held:1};const f=monNear(cx,cy);return f?{x:f.x,y:f.y,kind:f.kind,held:0}:null}
+function monFsFood(dt,sr,pic,gv){const L=MS.fb;if(!L||!L.length)return;const W=sr.width,Hh=sr.height,r=24,cx=W/2+MS.mx,cy=Hh-MS.my-pic.offsetHeight/2;
+for(let i=L.length-1;i>=0;i--){const f=L[i];f.vx+=gv.G*gv.ux*dt;f.vy+=gv.G*gv.uy*dt;const dm=Math.pow(.9996,dt);f.vx*=dm;f.vy*=dm;f.x+=f.vx*dt;f.y+=f.vy*dt;f.rot+=f.w*dt;f.w*=Math.pow(.9985,dt);const e=.6;
+if(f.x<r){f.x=r;if(gv.ux<-.2&&Math.abs(f.vx)<.1)f.vx=0;else{f.vx=-f.vx*e;f.w+=-f.vy*.008}}else if(f.x>W-r){f.x=W-r;if(gv.ux>.2&&Math.abs(f.vx)<.1)f.vx=0;else{f.vx=-f.vx*e;f.w+=f.vy*.008}}
+if(f.y<r){f.y=r;if(gv.uy<-.2&&Math.abs(f.vy)<.1)f.vy=0;else{f.vy=-f.vy*e;f.w+=f.vx*.008}}else if(f.y>Hh-r){f.y=Hh-r;if(gv.uy>.2&&Math.abs(f.vy)<.1)f.vy=0;else{f.vy=-f.vy*e;f.w+=-f.vx*.008}f.vx*=Math.pow(.996,dt);if(Math.abs(f.vy)<.02)f.w=f.vx/r}
+f.el.style.transform=`translate(${f.x-27}px,${f.y-27}px) rotate(${f.rot}rad)`;
+if(!MS.busy&&Math.hypot(f.x-cx,f.y-cy)<64){L.splice(i,1);f.el.remove();monChew(f.kind,f.k,MS.i)}}}
+function monFsStep(dt,now,sr,pic,lim,ymax,gv){const ux=gv.ux,uy=gv.uy,G=gv.G,H=pic.offsetHeight,cx=sr.width/2+MS.mx,cy=sr.height-MS.my-H/2,upx=-ux,upy=-uy,hx=uy,hy=-ux;
+const gr=(ux>.35&&MS.mx>=lim-1)||(ux<-.35&&MS.mx<=-lim+1)||(uy>.35&&MS.my<=1)||(uy<-.35&&MS.my>=ymax-1);
+let ax=G*ux,ay=-G*uy,crouch=0,chase=0;const T=(MS.busy||MS.asleep)?null:monTarget(sr,cx,cy);
+const jump=(v,lat)=>{const vu=MS.vx*upx-MS.vy*upy,ad=Math.max(0,v-vu);MS.vx+=upx*ad+hx*lat;MS.vy-=upy*ad+hy*lat;monFace(1,'');MS.selfV=Math.max(MS.selfV||0,v);MS.jt=now+(MS.jd||300)};
+if(T){const rx=T.x-cx,ry=T.y-cy,h=rx*upx+ry*upy,l=rx*hx+ry*hy,dist=Math.hypot(rx,ry);MS.fd=rx>=0?1:-1;
+if(T.kind!=='hate'){chase=1;const ctl=gr?1:.35,want=Math.max(-.0017,Math.min(.0017,l*.006));ax+=hx*want*ctl;ay-=hy*want*ctl;if(T.held&&T.kind==='like'&&Math.abs(l)>20)cntOf(MS.m,MS.i).chase+=dt/1000;const tall=h>165;
+if(gr&&Math.abs(l)<120&&h>20){if(tall&&T.held){if(!MS.cs)MS.cs=now;crouch=Math.min(1,(now-MS.cs)/450);if(now-MS.cs>=450&&now>(MS.jt||0)){const v=Math.min(1.6,Math.sqrt(2*G*(h+70)));jump(v,Math.max(-.5,Math.min(.5,l/(2*v/G))));MS.cs=0;MS.jd=700;sfx('tap')}}
+else{MS.cs=0;if(now>(MS.jt||0)){const v=tall?.85:Math.max(.5,Math.min(.85,Math.sqrt(2*G*(h+35))));jump(v,Math.max(-.6,Math.min(.6,l/(2*v/G))));MS.jd=T.held?260:340}}}else if(!(tall&&T.held))MS.cs=0}
+else{const away=l>=0?-1:1;MS.cs=0;if(Math.abs(l)<300){const ctl=gr?1:.35;ax+=hx*away*.0016*ctl;ay-=hy*away*.0016*ctl}if(gr&&now>(MS.jt||0)&&dist<240&&h<130){jump(.62+Math.random()*.2,away*.4);MS.jd=300}}}else MS.cs=0;
+MS.chgV=crouch;if(crouch>0){ax=G*ux;ay=-G*uy;const lv=MS.vx*hx-MS.vy*hy;MS.vx-=hx*lv;MS.vy+=hy*lv}
+MS.vx+=ax*dt;MS.vy+=ay*dt;const dm=Math.pow(chase&&gr?.9965:.9988,dt);MS.vx*=dm;MS.vy*=dm;MS.mx+=MS.vx*dt;MS.my+=MS.vy*dt;let ox=null,oy=null,sxv=0,syv=0;
+if(MS.mx<-lim){MS.mx=-lim;sxv=Math.abs(MS.vx);if(ux<-.2&&sxv<.1)MS.vx=0;else MS.vx=-MS.vx*(ux<-.2&&sxv<1.1?.25:.55);ox='L'}else if(MS.mx>lim){MS.mx=lim;sxv=Math.abs(MS.vx);if(ux>.2&&sxv<.1)MS.vx=0;else MS.vx=-MS.vx*(ux>.2&&sxv<1.1?.25:.55);ox='R'}
+if(MS.my<0){MS.my=0;syv=Math.abs(MS.vy);if(uy>.2&&syv<.1)MS.vy=0;else MS.vy=-MS.vy*(uy>.2&&syv<1.1?.25:.55);oy='B'}else if(MS.my>ymax){MS.my=ymax;syv=Math.abs(MS.vy);if(uy<-.2&&syv<.1)MS.vy=0;else MS.vy=-MS.vy*(uy<-.2&&syv<1.1?.25:.55);oy='T'}
+const th=Math.max(.9,(MS.selfV||0)*1.15);if(ox||oy){monImpact(ox,sxv>th?sxv:0,oy,syv>th?syv:0);if(Math.abs(GY.rot)>.4||MS.fq!=='d')MS.sq=null}
+MS.fly=(Math.hypot(MS.vx,MS.vy)>.03||T)?1:0;if(!MS.fly)MS.selfV=0}
+function monThrow(g,ev,kind,k){g.remove();const st=$('#mstage');if(!st)return;const sr=st.getBoundingClientRect(),ps=MS.fps||[];let vx=0,vy=0;if(ps.length>1){const a=ps[0],b=ps[ps.length-1],d=Math.max(16,b.t-a.t);vx=(b.x-a.x)/d;vy=(b.y-a.y)/d}const sp=Math.hypot(vx,vy);if(sp>3.2){vx*=3.2/sp;vy*=3.2/sp}
+const el=document.createElement('div');el.className='mfood';el.innerHTML=ic('a0_'+k,FOOD0[k][0]);st.appendChild(el);(MS.fb=MS.fb||[]).push({x:Math.max(26,Math.min(sr.width-26,ev.clientX-sr.left)),y:Math.max(26,Math.min(sr.height-26,ev.clientY-sr.top)),vx,vy,rot:0,w:vx*.004+(Math.random()-.5)*.006,kind,k,el});sfx('pick')}
+async function monChew(kind,k,i){MS.busy=1;MS.last=Date.now();const wt=ms=>new Promise(r=>setTimeout(r,ms));sfx('chew');monFace(2,'meat');await wt(750);const m=MS.m,c=cntOf(m,i),d=m.dis[i]||(m.dis[i]={});if(!c.foods.includes(k))c.foods.push(k);
+if(kind=='like'){d.like=1;c.like++;sfx('love',3);monFace(3,'mhop',1500);monFx('❤️',7);monSay(MON[i][3]);monFirst('like','吃到愛吃的食物')}
+else if(kind=='hate'){d.hate=1;c.hate++;sfx('yuck');monFace(5,'mshake',1500);monFx('💢',3);monSay(MON[i][4])}
+else{c.neutral++;sfx('meh');monFace(4,'',1400);monFx('✨',3);monSay(rnd(['嗯,還行。','普普通通,但還是謝謝你。','可以吃啦!','咦,味道有點特別。']))}
+MS.fd=1;monAch();monUpd();monSave();await wt(500);MS.busy=0}
 function monTray(){const tr=$('#mtray');if(tr)tr.classList.toggle('min')}
-function monRoom(){const f=$('#mfl'),c=$('#mce');if(!f||!c)return;const q=MS.fq||'d';f.className='mfl '+q;c.className='mce '+{d:'u',u:'d',l:'r',r:'l'}[q]}
-addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.querySelector('.mcard.fs'))monFs(0)});
+function monRoom(){const tr=$('#mtray');if(tr)tr.dataset.q=MS.fq||'d'}
+
 function monStart(){monStop();MS.tl=performance.now();MS.raf=requestAnimationFrame(monLoop);MS.iv=setInterval(monTick,1000)}
-function monStop(){gyStop();cancelAnimationFrame(MS.raf);clearInterval(MS.iv);clearTimeout(MS.st);clearTimeout(MS.ft);clearTimeout(MS.ht);if(MS.drag){MS.drag.remove();MS.drag=null}monSave()}
+function monStop(){gyStop();if(MS.fb){MS.fb.forEach(f=>f.el&&f.el.remove());MS.fb=[]}cancelAnimationFrame(MS.raf);clearInterval(MS.iv);clearTimeout(MS.st);clearTimeout(MS.ft);clearTimeout(MS.ht);if(MS.drag){MS.drag.remove();MS.drag=null}monSave()}
 function monLoop(now){MS.raf=requestAnimationFrame(monLoop);const pic=$('#mpic'),st=$('#mstage'),pf=$('#mpf'),ps=$('#mps');if(!pic||!st){monStop();return}const dt=Math.min(32,now-(MS.tl||now));MS.tl=now;const sr=st.getBoundingClientRect(),W=pic.offsetWidth,lim=(sr.width-W)/2-2,ymax=sr.height-pic.offsetHeight;if(MS.fs){MS.my=Math.max(0,Math.min(ymax,MS.my));MS.mx=Math.max(-lim,Math.min(lim,MS.mx))}
-const foodOn=!!(MS.drag&&MS.inSt);let tx=0,sp=.12;const fs2d=MS.fs&&gyOn()&&GY.got&&!MS.grab;
-if(MS.fs){let q=MS.fq||'d';if(fs2d&&GY.m>.35){const ax=Math.abs(GY.sx),ay=Math.abs(GY.sy);if(q=='d'||q=='u'){if(ax>ay*1.25)q=GY.sx>0?'r':'l';else q=GY.sy>0?'d':'u'}else{if(ay>ax*1.25)q=GY.sy>0?'d':'u';else q=GY.sx>0?'r':'l'}}else if(!fs2d)q='d';if(q!==MS.fq){MS.fq=q;monRoom()}}
+const foodOn=!!(MS.drag&&MS.inSt);let tx=0,sp=.12;const gvx=monGv(),fs2d=MS.fs&&!MS.grab;
+if(MS.fs){monFsFood(dt,sr,pic,gvx);let q=MS.fq||'d';if(gyOn()&&GY.got&&GY.m>.35){const ax=Math.abs(GY.sx),ay=Math.abs(GY.sy);if(q=='d'||q=='u'){if(ax>ay*1.25)q=GY.sx>0?'r':'l';else q=GY.sy>0?'d':'u'}else{if(ay>ax*1.25)q=GY.sy>0?'d':'u';else q=GY.sx>0?'r':'l'}}else if(!(gyOn()&&GY.got))q='d';if(q!==MS.fq){MS.fq=q;monRoom()}}
 if(foodOn){const px=MS.px-(sr.left+sr.width/2),cl=Math.max(-lim,Math.min(lim,px));if(MS.kind=='hate'){tx=-cl*.55;sp=.06}else{tx=cl;sp=MS.kind=='like'?.22:.09}}
 const hi=foodOn&&MS.kind!='hate'&&!MS.grab&&MS.py<pic.getBoundingClientRect().top-(MS.my>0?MS.my:0)-25,jv=MS.kind=='like'?.56:.42;
-if(fs2d){const m=GY.m,ux=m>.05?GY.sx/m:0,uy=m>.05?GY.sy/m:1,G=.0022*Math.min(1,m*1.6);MS.vx+=G*ux*dt;MS.vy-=G*uy*dt;
-if(foodOn){const bx=sr.left+sr.width/2+MS.mx,by=sr.bottom-MS.my-pic.offsetHeight/2,dx=MS.px-bx,dy=MS.py-by,d=Math.hypot(dx,dy)||1,k=MS.kind=='hate'?-.0007:MS.kind=='like'?.0012:.0006;MS.vx+=k*dx/d*dt;MS.vy-=k*dy/d*dt;MS.fd=dx>0?1:-1;if(MS.kind=='like')cntOf(MS.m,MS.i).chase+=dt/1000}
-const dm=Math.pow(.9988,dt);MS.vx*=dm;MS.vy*=dm;MS.mx+=MS.vx*dt;MS.my+=MS.vy*dt;let hx=null,hy=null,sxv=0,syv=0;
-if(MS.mx<-lim){MS.mx=-lim;sxv=Math.abs(MS.vx);if(ux<-.2&&sxv<.1)MS.vx=0;else MS.vx=-MS.vx*.55;hx='L'}else if(MS.mx>lim){MS.mx=lim;sxv=Math.abs(MS.vx);if(ux>.2&&sxv<.1)MS.vx=0;else MS.vx=-MS.vx*.55;hx='R'}
-if(MS.my<0){MS.my=0;syv=Math.abs(MS.vy);if(uy>.2&&syv<.1)MS.vy=0;else MS.vy=-MS.vy*.55;hy='B'}else if(MS.my>ymax){MS.my=ymax;syv=Math.abs(MS.vy);if(uy<-.2&&syv<.1)MS.vy=0;else MS.vy=-MS.vy*.55;hy='T'}
-if(hx||hy){monImpact(hx,sxv,hy,syv);if(Math.abs(GY.rot)>.4||MS.fq!=='d')MS.sq=null}
-MS.fly=(Math.hypot(MS.vx,MS.vy)>.03||foodOn)?1:0}
+if(fs2d){monFsStep(dt,now,sr,pic,lim,ymax,gvx)}
 else if(MS.fly){MS.vy-=.0018*dt;if(gyOn()&&!MS.grab&&!foodOn)MS.vx+=gyA()*dt;if(MS.jf&&foodOn&&MS.kind!='hate'){MS.vx=0;MS.mx+=(tx-MS.mx)*Math.min(.5,sp*1.3);MS.fd=MS.px>sr.left+sr.width/2+MS.mx?1:-1}else MS.mx+=MS.vx*dt;MS.my+=MS.vy*dt;let hx=null,hy=null,sx=0,sy=0;const ga=gyOn()&&!MS.grab&&!foodOn?gyA():0;
 if(MS.mx<-lim){MS.mx=-lim;sx=Math.abs(MS.vx);if(ga&&sx<.1)MS.vx=0;else MS.vx=-MS.vx*.55;hx='L'}else if(MS.mx>lim){MS.mx=lim;sx=Math.abs(MS.vx);if(ga&&sx<.1)MS.vx=0;else MS.vx=-MS.vx*.55;hx='R'}
 if(MS.my>ymax){MS.my=ymax;sy=Math.abs(MS.vy);MS.vy=-MS.vy*.5;hy='T'}
@@ -788,8 +818,8 @@ let X=null,Y=null;
 if(MS.grab){if(MS.sqz){X=MS.sqz.x;Y=MS.sqz.y}}
 else if(MS.sq){const q=MS.sq,p=(now-q.t)/(q.dec?320:260);if(p>=1)MS.sq=null;else{const k=q.dec?Math.pow(1-p,2):Math.sin(Math.PI*p);X=q.x?{end:q.x.end,A:q.x.A*k}:null;Y=q.y?{end:q.y.end,A:q.y.A*k}:null}}
 monWarp(X,Y);
-const gs=MS.grab?1.05:1;pic.style.transform=`translate(${MS.mx}px,${-MS.my}px)`;pf.style.transform=`scaleX(${MS.fd})`;let rc;if(MS.fs&&gyOn()&&GY.got){const tg=GY.m>.25?Math.atan2(-GY.sx,GY.sy):0;let d=tg-GY.rot;d=Math.atan2(Math.sin(d),Math.cos(d));GY.rot+=d*(MS.grab?.05:.18);rc=`rotate(${GY.rot}rad)`}else{GY.rot*=.8;GY.lean+=((gyOn()&&!MS.grab?GY.x*16:0)-GY.lean)*.15;rc=`rotate(${GY.lean}deg)`}
-ps.style.transform=`scale(${gs}) ${rc}`}
+const gs=MS.grab?1.05:1;pic.style.transform=`translate(${MS.mx}px,${-MS.my}px)`;pf.style.transform=`scaleX(${MS.fd})`;let rc;if(MS.fs){let tg;const nf=MS.grab&&monNear(sr.width/2+MS.mx,sr.height-MS.my-pic.offsetHeight/2);if(nf){tg=Math.atan2(nf.x-(sr.width/2+MS.mx),-(nf.y-(sr.height-MS.my-pic.offsetHeight/2)))}else tg=(gyOn()&&GY.got&&GY.m>.25)?Math.atan2(-GY.sx,GY.sy):0;let d=tg-GY.rot;d=Math.atan2(Math.sin(d),Math.cos(d));GY.rot+=d*(nf?.3:MS.grab?.05:.18);rc=`rotate(${GY.rot}rad)`}else{GY.rot*=.8;GY.lean+=((gyOn()&&!MS.grab?GY.x*16:0)-GY.lean)*.15;rc=`rotate(${GY.lean}deg)`}
+const cs=MS.fs?(MS.chgV||0):0;ps.style.transform=`scale(${gs}) ${rc} scale(${1+.14*cs},${1-.32*cs})`}
 /* 變形:把圖切成格子,靠牆的那一側壓得越多;左右和上下可以同時壓(牆角) */
 function monWarp(X,Y){const mw=$('#mw'),mpi=$('#mpi');if(!mw||!mpi)return;const img=mpi.querySelector('img'),sig=(X||Y)&&img?(X?X.end+X.A.toFixed(2):'-')+'|'+(Y?Y.end+Y.A.toFixed(2):'-')+'|'+img.src.length:'off';if(sig===MS.wsig)return;MS.wsig=sig;
 if(!(X||Y)||!img){mw.style.display='none';mpi.style.visibility='';return}
@@ -842,9 +872,9 @@ const on=Math.abs(ox)>12||Math.abs(oy)>12;
 if(on){MS.sqOn=1;clearTimeout(MS.sqR);if(MS.fn!=='sq')monFace('sq','',0);if(Date.now()-(MS.sqT||0)>1800){MS.sqT=Date.now();const corner=Math.abs(ox)>12&&Math.abs(oy)>12;monSay(corner?rnd(['牆角!兩邊都被擠到了!','嗚…動不了了']):oy>12?rnd(['頭、頭頂到天花板了!','嗚…頭好痛']):rnd(['擠、擠扁了!','嗚…被牆壁夾到了','好擠喔~']));vib([10]);sfx('meh')}}
 else if(MS.sqOn){MS.sqOn=0;clearTimeout(MS.sqR);monFace(0,'',0);MS.sqR=setTimeout(()=>{if(MS.grab&&!MS.sqz)monFace(3,'',0)},1000)}
 if(y>45&&!MS.lifted){MS.lifted=1;const c=cntOf(MS.m,MS.i);c.lift++;monFace(3,'mlift',0);monFx('💗',5);monSay(rnd(['舉高高~','哇!飛起來了!','好高好高!']));sfx('love',2);monFirst('lift','被舉高高');monAch();monSave()}}
-function monRelease(){MS.grab=0;const pic=$('#mpic');if(pic)pic.classList.remove('grabbed');const sq=MS.sqz;MS.sqz=null;clearTimeout(MS.sqR);MS.sqOn=0;const ps=MS.ps||[];let vx=0,vy=0;if(ps.length>1){const a=ps[0],b=ps[ps.length-1],dt=Math.max(16,b.t-a.t);vx=(b.x-a.x)/dt;vy=-(b.y-a.y)/dt}
+function monRelease(){MS.grab=0;MS.selfV=0;const pic=$('#mpic');if(pic)pic.classList.remove('grabbed');const sq=MS.sqz;MS.sqz=null;clearTimeout(MS.sqR);MS.sqOn=0;const ps=MS.ps||[];let vx=0,vy=0;if(ps.length>1){const a=ps[0],b=ps[ps.length-1],dt=Math.max(16,b.t-a.t);vx=(b.x-a.x)/dt;vy=-(b.y-a.y)/dt}
 const sp=Math.hypot(vx,vy);MS.last=Date.now();
-if(sq){let ix=0,iy=0;if(sq.x)ix=(sq.x.end=='L'?1:-1)*(.45+sq.x.A*2.3);if(sq.y)iy=(sq.y.end=='T'?-1:1)*(.35+sq.y.A*2.1);MS.vx=vx*.25+ix;MS.vy=vy*.25+iy;MS.fly=1;MS.sq={t:performance.now(),dec:1,x:sq.x,y:sq.y};monFace(1,'mwig',0);monSay(rnd(['啪!彈出去了~','哇啊~被彈開啦!','咻——']));sfx('pick');vib([15])}
+if(sq){let ix=0,iy=0;if(sq.x)ix=(sq.x.end=='L'?1:-1)*(.45+sq.x.A*2.3);if(sq.y)iy=(sq.y.end=='T'?-1:1)*(.35+sq.y.A*2.1);MS.vx=vx*.25+ix;MS.vy=vy*.25+iy;if(MS.fs){const st=$('#mstage'),pc=$('#mpic');if(st&&pc){const sr=st.getBoundingClientRect(),cx=sr.width/2+MS.mx,cy=sr.height-MS.my-pc.offsetHeight/2,f=monNear(cx,cy);if(f){const dx=f.x-cx,dy=f.y-cy,n=Math.hypot(dx,dy)||1,sp=Math.hypot(ix,iy)*1.15+.2;MS.vx=dx/n*sp;MS.vy=-dy/n*sp}}}MS.fly=1;MS.sq={t:performance.now(),dec:1,x:sq.x,y:sq.y};monFace(1,'mwig',0);monSay(rnd(['啪!彈出去了~','哇啊~被彈開啦!','咻——']));sfx('pick');vib([15])}
 else if(sp>1.0){const k=Math.min(1,3.2/sp);MS.vx=vx*k;MS.vy=vy*k;MS.fly=1;monFace(1,'mwig',0);monSay(rnd(['哇啊啊啊~','飛起來啦!','不要丟我啦!']));sfx('pick')}
 else if(MS.my>2){MS.vx=vx*.5;MS.vy=0;MS.fly=1}else if(!MS.dz)monFace(0,'')}
 function monImpact(hx,sx,hy,sy){const all=Math.max(sx||0,sy||0);if(all<.3)return;if(MS.asleep)monTouch();MS.sq={t:performance.now(),x:hx&&sx>=.3?{end:hx,A:Math.min(.6,.2+sx*.3)}:null,y:hy&&sy>=.3?{end:hy,A:Math.min(.6,.2+sy*.3)}:null};sfx('drop');
@@ -861,11 +891,11 @@ else if(z=='feet'){c.feet++;sfx('drop');monFace(1,'mjump',1000);monFx('💨',2)}
 else{c.side++;sfx('tap');MS.fd=z=='L'?-1:1;monFace(0,'mlook',900);monFx('❔',1)}
 monLine(z);monAch();if(MS.taps.length%4==0)monSave()}
 function monDrag(e,k){if(MS.busy||MS.drag||MS.grab)return;e.preventDefault();if(monTouch())return;const [like,hate]=MXD[MS.i],g=document.createElement('div');g.className='mfly';g.innerHTML=ic('a0_'+k,FOOD0[k][0]);document.body.appendChild(g);
-MS.drag=g;MS.kind=k==like?'like':k==hate?'hate':'neu';MS.k=k;MS.px=e.clientX;MS.py=e.clientY;MS.inSt=false;const pl=()=>{g.style.transform=`translate(${MS.px-27}px,${MS.py-27}px)`};pl();sfx('pick');
-const mv=ev=>{MS.px=ev.clientX;MS.py=ev.clientY;pl();const sr=$('#mstage').getBoundingClientRect(),inn=ev.clientX>sr.left&&ev.clientX<sr.right&&ev.clientY>sr.top&&ev.clientY<sr.bottom;if(inn!==MS.inSt){MS.inSt=inn;MS.last=Date.now();monFace(inn?(MS.kind=='hate'?5:1):0,'');if(inn)monSay(MS.kind=='like'?rnd(['是我最愛的!','給我給我!','聞到香味了~']):MS.kind=='hate'?rnd(['別拿過來!','那個我不要…','快拿走!']):rnd(['那是什麼?','讓我看看~']))}};
+MS.drag=g;MS.kind=k==like?'like':k==hate?'hate':'neu';MS.k=k;MS.px=e.clientX;MS.py=e.clientY;MS.inSt=false;MS.fps=[{t:performance.now(),x:e.clientX,y:e.clientY}];const pl=()=>{g.style.transform=`translate(${MS.px-27}px,${MS.py-27}px)`};pl();sfx('pick');
+const mv=ev=>{MS.px=ev.clientX;MS.py=ev.clientY;pl();const nw=performance.now();MS.fps.push({t:nw,x:ev.clientX,y:ev.clientY});while(MS.fps.length>2&&nw-MS.fps[0].t>120)MS.fps.shift();const sr=$('#mstage').getBoundingClientRect(),inn=ev.clientX>sr.left&&ev.clientX<sr.right&&ev.clientY>sr.top&&ev.clientY<sr.bottom;if(inn!==MS.inSt){MS.inSt=inn;MS.last=Date.now();monFace(inn?(MS.kind=='hate'?5:1):0,'');if(inn)monSay(MS.kind=='like'?rnd(['是我最愛的!','給我給我!','聞到香味了~']):MS.kind=='hate'?rnd(['別拿過來!','那個我不要…','快拿走!']):rnd(['那是什麼?','讓我看看~']))}};
 const up=async ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);await monDrop(ev)};addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)}
 async function monDrop(ev){const g=MS.drag,kind=MS.kind,k=MS.k,i=MS.i,pic=$('#mpic');MS.drag=null;MS.inSt=false;if(!pic){g&&g.remove();return}const r=pic.getBoundingClientRect(),hit=ev.type=='pointerup'&&ev.clientX>r.left-10&&ev.clientX<r.right+10&&ev.clientY>r.top-10&&ev.clientY<r.bottom+10;
-if(!hit){g.remove();monFace(0,'');MS.fd=1;return}
+if(!hit){if(MS.fs&&ev.type=='pointerup')monThrow(g,ev,kind,k);else g.remove();monFace(0,'');MS.fd=1;return}
 MS.busy=1;MS.last=Date.now();const wt=ms=>new Promise(r=>setTimeout(r,ms)),an=g.animate([{transform:g.style.transform},{transform:`translate(${r.left+r.width/2-27}px,${r.top+r.height*.5-27}px) scale(.4)`,opacity:.8}],{duration:230});await an.finished.catch(()=>{});g.remove();
 sfx('chew');monFace(2,'meat');await wt(750);const m=MS.m,c=cntOf(m,i),d=m.dis[i]||(m.dis[i]={});if(!c.foods.includes(k))c.foods.push(k);
 if(kind=='like'){d.like=1;c.like++;sfx('love',3);monFace(3,'mhop',1500);monFx('❤️',7);monSay(MON[i][3]);monFirst('like','吃到愛吃的食物')}
