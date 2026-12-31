@@ -298,11 +298,11 @@ h1 .im{width:1.35em;height:1.35em;vertical-align:-.25em}.ei{width:1.5em;height:1
 .mfood{position:absolute;left:0;top:0;width:54px;height:54px;pointer-events:none;z-index:3;will-change:transform}.mfood .im{width:54px;height:54px}
 .mcard.fs .msay{left:50%;right:auto;width:max-content;max-width:92%;transform:translateX(-50%) scale(.92)}.mcard.fs .msay.on{transform:translateX(-50%) scale(1)}
 .mst{display:inline-block}.mcard.fs .msay.qu .mst{transform:rotate(180deg)}
-.mcard.fs .msay.ql .mst,.mcard.fs .msay.qr .mst{writing-mode:vertical-rl;text-orientation:sideways;max-height:var(--bh,360px);line-height:1.5}.mcard.fs .msay.qr .mst{transform:rotate(180deg)}
+.mcard.fs .msay.ql .mst,.mcard.fs .msay.qr .mst{display:flex;flex-wrap:wrap;justify-content:flex-start;max-width:min(78vw,420px);line-height:1}.mcard.fs .msay.ql .mst{flex-direction:row-reverse;flex-wrap:wrap-reverse}.mst i{font-style:normal;display:inline-flex;width:1.05em;height:1.3em;align-items:center;justify-content:center}.mcard.fs .msay.qr .mst i{transform:rotate(-90deg)}.mcard.fs .msay.ql .mst i{transform:rotate(90deg)}
 
 /* --- 筆記標記:在最上層、不被裁切、不變淡 --- */
 .mk1{opacity:1!important}.mk1>*{opacity:.5}.st.mk1{box-shadow:inset 0 0 0 200px #0000004d}
-.mk1:after,.mk2:after{z-index:9;pointer-events:none}
+.mk1:after,.mk2:after{z-index:3;pointer-events:none}#msg{z-index:60}
 .st.mk1:after,.st.mk2:after,.bt.mk1:after,.bt.mk2:after,.ig.mk1:after,.ig.mk2:after{top:3px!important;right:3px!important;width:26px!important;height:26px!important}
 .cs,.mp{position:relative}.mkc1:after,.mkc2:after{content:"";position:absolute;right:-3px;top:-3px;width:15px;height:15px;background:center/contain no-repeat;z-index:3;pointer-events:none}.mp.mkc1:after,.mp.mkc2:after{width:20px;height:20px}
 .lgl.lk,.tab.lk{color:#16a34a!important}.tab.lk{background:#fff;}.tab.lk.on{background:var(--acc);color:#fff!important}
@@ -334,6 +334,8 @@ html,body{overscroll-behavior:none}
 #fin{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;background:linear-gradient(var(--wood),var(--woodd));border-top:8px solid var(--rim);color:#fff;text-align:center;min-height:0}
 #fin .stars .im{width:34px;height:34px}#fin .fp .im{width:clamp(130px,26svh,230px);height:clamp(130px,26svh,230px)}#fin .ci.s1 .im{width:clamp(40px,7svh,64px);height:clamp(40px,7svh,64px)}
 #fin .ci.s1{background:#f6c85f;padding:8px 12px;border-radius:14px;gap:6px;flex-wrap:wrap;justify-content:center}#fin p{margin:0;font-size:14px;font-weight:700;max-width:92%}#fin .fl2{font-size:12px;opacity:.85}
+#plate .dsh,.gh .dsh{width:clamp(118px,21svh,220px)}#plate .dsh .e .im,.gh .dsh .e .im{width:clamp(54px,9svh,96px);height:clamp(54px,9svh,96px)}#plate .dsh .bd .im,.gh .dsh .bd .im,#plate .dsh.many .bd .im,.gh .dsh.many .bd .im{width:clamp(28px,4.8svh,44px);height:clamp(28px,4.8svh,44px)}#plate .dsh .bd,.gh .dsh .bd{gap:2px}
+.gh.gdr2{z-index:98}.gh.gdr2 .im{width:clamp(44px,7.5svh,76px);height:clamp(44px,7.5svh,76px)}
 #ib{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:99999;background:#fff7e2;border:2px solid #e8c48a;border-radius:18px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px #0006;color:#4a2c14;font-weight:700}#ib img{width:42px;height:42px;flex:none}#ib span{flex:1;font-size:13.5px;line-height:1.35}#ib button{flex:none;border:0;border-radius:12px;padding:9px 12px;font:inherit;font-size:13px;font-weight:800;color:#4a2c14;background:#f1dcb0}#ib .ibp{background:#ff8a3d;color:#fff}
 </style></head><body><div id="app"></div>
 <script>
@@ -548,14 +550,15 @@ const g=$('#go');g.textContent='📋 返回菜單';g.onclick=toMenu;g.style.disp
 function updClueMk(){document.querySelectorAll('#ml .mr').forEach(r=>{const d=(r.dataset.d||'').split(',').map(Number);r.querySelectorAll('[data-a]').forEach(e=>{const a=+e.dataset.a;e.classList.remove('mkc1','mkc2');const m=mk(a,d[a]);if(m)e.classList.add('mkc'+m)})})}
 const fmtT=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())};
 function pracSaves(){const a=svAll(),L=Object.values(a.pr||{}).sort((x,y)=>(y.ts||0)-(x.ts||0));if(!L.length)return'';
-return `<div class="psv"><b class="psh">存檔</b>${L.map(x=>`<div class="svw"><button class="svd" onclick="pracDel('${x.pid}')">刪除</button><div class="svr" onpointerdown="svDown(event,'${x.pid}')"><span class="svn"><b>${esc(x.name||'')}</b><small>規則 ${x.rule.length} 條・類別 ${x.act.length} 個・嘗試 ${x.hist.length} 次</small></span><span class="svg">▶</span></div></div>`).join('')}</div>`}
+return `<div class="psv"><b class="psh">存檔</b>${L.map(x=>`<div class="svw"><button class="svd" onclick="pracDel('${x.pid}')">刪除</button><div class="svr" onpointerdown="svDown(event,'${x.pid}')" onclick="svClick(this,'${x.pid}')"><span class="svn"><b>${esc(x.name||'')}</b><small>規則 ${x.rule.length} 條・類別 ${x.act.length} 個・嘗試 ${x.hist.length} 次</small></span><span class="svg">▶</span></div></div>`).join('')}</div>`}
 function pracDel(id){const a=svAll();if(a.pr)delete a.pr[id];svPut(a);showPrac()}
+function svClick(el,id){if(el._tap){el._tap=0;pracResume(id)}}
 function pracResume(id){const sv=(svAll().pr||{})[id];if(sv)resumeGame(sv)}
 function svDown(e,id){const el=e.currentTarget,x0=e.clientX,y0=e.clientY,open=el.classList.contains('open'),base=open?-88:0;let moved=0,lp=0,dx=0;
 document.querySelectorAll('.svr.open').forEach(o=>{if(o!==el)o.classList.remove('open')});el.classList.add('drag');
 const t=setTimeout(()=>{if(!moved){lp=1;svRename(id)}},900);
 const mv=ev=>{dx=ev.clientX-x0;const dy=ev.clientY-y0;if(!moved&&(Math.abs(dx)>8||Math.abs(dy)>8)){moved=1;clearTimeout(t)}if(moved&&Math.abs(dx)>Math.abs(dy))el.style.transform=`translateX(${Math.max(-88,Math.min(0,base+dx))}px)`};
-const up=()=>{clearTimeout(t);document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);el.classList.remove('drag');el.style.transform='';if(lp)return;if(moved){el.classList.toggle('open',base+dx<-44);return}if(open){el.classList.remove('open');return}pracResume(id)};
+const up=()=>{clearTimeout(t);document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);el.classList.remove('drag');el.style.transform='';if(lp)return;if(moved){el.classList.toggle('open',base+dx<-44);return}if(open){el.classList.remove('open');return}el._tap=1};
 document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)}
 function svRename(id){const r=(svAll().pr||{})[id];if(!r)return;vib([20]);const o=document.createElement('div');o.className='ov';o.id='svov';o.innerHTML=`<div class="card"><h3 style="margin:0 0 8px">重新命名</h3><input id="svin" maxlength="24" style="width:100%;font:inherit;font-size:16px;padding:10px;border-radius:12px;border:2px solid var(--edge);box-sizing:border-box"><div class="acts" style="margin-top:10px"><button class="big" onclick="svRenameOk('${id}')">確定</button><button onclick="document.querySelector('#svov').remove()">取消</button></div></div>`;app.appendChild(o);const i=$('#svin');i.value=r.name||'';i.focus();i.select()}
 function svRenameOk(id){const v=($('#svin').value||'').trim().slice(0,24),a=svAll();if(a.pr&&a.pr[id]&&v){a.pr[id].name=v;svPut(a)}const o=$('#svov');if(o)o.remove();showPrac()}
@@ -594,14 +597,17 @@ function cycMk(a,v){if(S.review){msg('通關紀錄裡的筆記不能更改');ret
 function tapSt(a,v){if(S.demo||S.busy||S.over)return;cycMk(a,v)}
 /* ===== 拖移:觸控時橫向滑動=捲動列表,往上拉=拖出來;沒移動就是點一下標記 ===== */
 function dn(e,kind,val,html){if(S.busy||S.over||S.demo||G||P)return;P={x:e.clientX,y:e.clientY,id:e.pointerId,kind,val,html,mouse:e.pointerType=='mouse'};if(P.mouse)e.preventDefault();sfx('pick');vib(6)}
-function begin(e){const g=document.createElement('div');g.className='gh';g.innerHTML=P.html||gh(P.kind,P.val);document.body.appendChild(g);G={kind:P.kind,val:P.val,g};P=null}
+function liftDish(){const d=$('#plate .dsh');if(d)d.style.visibility='hidden';const a=S.act.find(i=>ATTRS[i].kind=='drink'),c=$('#cup');if(a!==undefined&&S.cur[a]&&c)c.innerHTML=IMG.drink_empty?`<img class="im" style="opacity:.5" src="${IMG.drink_empty}" alt="">`:'<small>杯子</small>'}
+function begin(e){const g=document.createElement('div');g.className='gh';let h=P.html||gh(P.kind,P.val);g.innerHTML=h;document.body.appendChild(g);G={kind:P.kind,val:P.val,g,px:e.clientX,py:e.clientY};
+if(P.kind=='dish'){const a=S.act.find(i=>ATTRS[i].kind=='drink'),cu=$('#cup');if(a!==undefined&&S.cur[a]&&cu){const cr=cu.getBoundingClientRect(),dr=document.createElement('div');dr.className='gh gdr2';dr.innerHTML=ic('a'+a+'_'+S.cur[a],ATTRS[a].vals[S.cur[a]][0]);dr.style.left=(cr.left+cr.width/2)+'px';dr.style.top=(cr.top+cr.height/2)+'px';document.body.appendChild(dr);G.dr=dr;G.dx=cr.left+cr.width/2;G.dy=cr.top+cr.height/2;drFollow(G)}liftDish()}P=null}
+function drFollow(Gg){if(G!==Gg||!Gg.dr)return;const w=Gg.g.getBoundingClientRect().width||120,tx=Gg.px+w*.5+10,ty=Gg.py+18;Gg.dx+=(tx-Gg.dx)*.2;Gg.dy+=(ty-Gg.dy)*.2;Gg.dr.style.left=Gg.dx+'px';Gg.dr.style.top=Gg.dy+'px';requestAnimationFrame(()=>drFollow(Gg))}
 const tg=e=>{G.g.style.display='none';const el=document.elementFromPoint(e.clientX,e.clientY);G.g.style.display='';return el&&el.closest('[data-drop]')};
 function mv(e){if(P&&e.pointerId==P.id){const dx=e.clientX-P.x,dy=e.clientY-P.y;
 if(P.kind=='dish'||P.mouse){if(Math.hypot(dx,dy)>4)begin(e)}else if(Math.abs(dy)>8&&Math.abs(dy)>=Math.abs(dx))begin(e);else if(Math.abs(dx)>8)P=null}
-if(!G)return;G.g.style.left=e.clientX+'px';G.g.style.top=e.clientY+'px';document.querySelectorAll('.hot').forEach(x=>x.classList.remove('hot'));const t=tg(e);if(t)t.classList.add('hot');const ov=!!t&&t.dataset.drop=='mon';if(ov!==S.ov){S.ov=ov;if(!S.busy)setFace(ov?1:0)}}
+if(!G)return;G.px=e.clientX;G.py=e.clientY;G.g.style.left=e.clientX+'px';G.g.style.top=e.clientY+'px';document.querySelectorAll('.hot').forEach(x=>x.classList.remove('hot'));const t=tg(e);if(t)t.classList.add('hot');const ov=!!t&&t.dataset.drop=='mon';if(ov!==S.ov){S.ov=ov;if(!S.busy)setFace(ov?1:0)}}
 function up(e){const wp=P;P=null;if(!G){if(wp&&wp.kind!='dish'&&!S.demo&&!S.busy&&!S.over&&Math.hypot(e.clientX-wp.x,e.clientY-wp.y)<8)cycMk(wp.kind=='ing'?0:wp.val/10|0,wp.kind=='ing'?wp.val:wp.val%10);return}
-const t=tg(e),g=G;G=null;g.g.remove();if(S.ov){S.ov=false;setFace(0)}document.querySelectorAll('.hot').forEach(x=>x.classList.remove('hot'));if(t)drop(g,t)}
-addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',()=>{P=null;if(G){G.g.remove();G=null}});
+const t=tg(e),g=G;G=null;g.g.remove();if(g.kind=='dish'){if(t&&(t.dataset.drop=='mon'||t.dataset.drop=='trash')){if(g.dr)g.dr.remove()}else{renderPlate();const cu=$('#cup');if(g.dr&&cu){const cr=cu.getBoundingClientRect();g.dr.style.transition='left .22s ease-out,top .22s ease-out';g.dr.style.left=(cr.left+cr.width/2)+'px';g.dr.style.top=(cr.top+cr.height/2)+'px';setTimeout(()=>{g.dr.remove();renderCup()},240)}else{if(g.dr)g.dr.remove();renderCup()}}}if(S.ov){S.ov=false;setFace(0)}document.querySelectorAll('.hot').forEach(x=>x.classList.remove('hot'));if(t)drop(g,t)}
+addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',()=>{P=null;if(G){const k=G.kind,d=G.dr;G.g.remove();G=null;if(d)d.remove();if(k=='dish'){renderPlate();renderCup()}}});
 async function drop(g,t){const w=t.dataset.drop;sfx('drop');
 if(g.kind=='ing'){if(S.main)return msg('盤子裡已經有主菜了!先餵牠或丟掉');
  if(stA().length){if(w!='st')return msg('先拖到工作站處理食材');return cookA(g.val,+t.dataset.a,+t.dataset.v)}
@@ -855,11 +861,14 @@ MS.mx=0;MS.my=0;MS.vx=MS.vy=0;MS.fly=0;GY.rot=0;MS.fq='d';monRoom()}
 function monGv(){if(gyOn()&&GY.got){const m=GY.m;return{ux:m>.05?GY.sx/m:0,uy:m>.05?GY.sy/m:1,G:.0022*Math.min(1,m*1.6),m}}return{ux:0,uy:1,G:.0022,m:1}}
 function monNear(cx,cy){let b=null,bd=1e9;(MS.fb||[]).forEach(f=>{const d=Math.hypot(f.x-cx,f.y-cy);if(d<bd){bd=d;b=f}});return b}
 function monTarget(sr,cx,cy){if(MS.drag&&MS.inSt)return{x:MS.px-sr.left,y:MS.py-sr.top,kind:MS.kind,held:1};const f=monNear(cx,cy);return f?{x:f.x,y:f.y,kind:f.kind,held:0}:null}
-function monFsFood(dt,sr,pic,gv){const L=MS.fb;if(!L||!L.length)return;const W=sr.width,Hh=sr.height,r=24,cx=W/2+MS.mx,cy=Hh-MS.my-pic.offsetHeight/2;
+function monFsFood(dt,sr,pic,gv){const L=MS.fb;if(!L||!L.length)return;const bb=$('#msay'),bbr=bb&&bb.classList.contains('on')?bb.getBoundingClientRect():null;const W=sr.width,Hh=sr.height,r=24,cx=W/2+MS.mx,cy=Hh-MS.my-pic.offsetHeight/2;
 for(let i=L.length-1;i>=0;i--){const f=L[i];f.vx+=gv.G*gv.ux*dt;f.vy+=gv.G*gv.uy*dt;const dm=Math.pow(.9996,dt);f.vx*=dm;f.vy*=dm;f.x+=f.vx*dt;f.y+=f.vy*dt;f.rot+=f.w*dt;f.w*=Math.pow(.9985,dt);const e=.6;
 if(f.x<r){f.x=r;if(gv.ux<-.2&&Math.abs(f.vx)<.1)f.vx=0;else{f.vx=-f.vx*e;f.w+=-f.vy*.008}}else if(f.x>W-r){f.x=W-r;if(gv.ux>.2&&Math.abs(f.vx)<.1)f.vx=0;else{f.vx=-f.vx*e;f.w+=f.vy*.008}}
 if(f.y<r){f.y=r;if(gv.uy<-.2&&Math.abs(f.vy)<.1)f.vy=0;else{f.vy=-f.vy*e;f.w+=f.vx*.008}}else if(f.y>Hh-r){f.y=Hh-r;if(gv.uy>.2&&Math.abs(f.vy)<.1)f.vy=0;else{f.vy=-f.vy*e;f.w+=-f.vx*.008}f.vx*=Math.pow(.996,dt);if(Math.abs(f.vy)<.02)f.w=f.vx/r}
 if(f.r0==null&&Math.hypot(f.vx,f.vy)<.05)f.r0=performance.now();if(f.r0!=null){const ag=performance.now()-f.r0;if(ag>5000){f.el.style.opacity=Math.max(0,1-(ag-5000)/2500);if(ag>7500){L.splice(i,1);f.el.remove();continue}}}
+if(bbr){const X0=bbr.left-sr.left,X1=bbr.right-sr.left,Y0=bbr.top-sr.top,Y1=bbr.bottom-sr.top,qx=Math.max(X0,Math.min(f.x,X1)),qy=Math.max(Y0,Math.min(f.y,Y1)),ex=f.x-qx,ey=f.y-qy,dd=Math.hypot(ex,ey);
+if(dd<r){let nx,ny;if(dd>.001){nx=ex/dd;ny=ey/dd;f.x=qx+nx*r;f.y=qy+ny*r}else{const l=f.x-X0,rr=X1-f.x,tp=f.y-Y0,bt=Y1-f.y,m=Math.min(l,rr,tp,bt);if(m===l){nx=-1;ny=0}else if(m===rr){nx=1;ny=0}else if(m===tp){nx=0;ny=-1}else{nx=0;ny=1}f.x+=nx*(m+r);f.y+=ny*(m+r)}
+const vn=f.vx*nx+f.vy*ny;if(vn<0){if(gv.ux*nx+gv.uy*ny<-.2&&Math.abs(vn)<.1){f.vx-=vn*nx;f.vy-=vn*ny}else{f.vx-=1.6*vn*nx;f.vy-=1.6*vn*ny;f.w+=(f.vx*(-ny)+f.vy*nx)*.004}}}}
 f.el.style.transform=`translate(${f.x-27}px,${f.y-27}px) rotate(${f.rot}rad)`;
 if(!MS.busy&&Math.abs(f.x-cx)<80&&Math.abs(f.y-cy)<90){L.splice(i,1);f.el.remove();monChew(f.kind,f.k,MS.i)}}}
 function monFoods(sr){const L=[];if(MS.drag&&MS.inSt)L.push({x:MS.px-sr.left,y:MS.py-sr.top,kind:MS.kind,held:1});(MS.fb||[]).forEach(f=>L.push({x:f.x,y:f.y,kind:f.kind,held:0}));return L}
@@ -894,7 +903,8 @@ else if(kind=='hate'){d.hate=1;c.hate++;sfx('yuck');monFace(5,'mshake',1500);mon
 else{c.neutral++;sfx('meh');monFace(4,'',1400);monFx('✨',3);monSay(rnd(['嗯,還行。','普普通通,但還是謝謝你。','可以吃啦!','咦,味道有點特別。']))}
 MS.fd=1;monAch();monUpd();monSave();await wt(500);MS.busy=0}
 function monTray(){const tr=$('#mtray');if(tr)tr.classList.toggle('min')}
-function monSayPos(){const e=$('#msay'),st=$('#mstage');if(!e||!st)return;const q=MS.fs?(MS.fq||'d'):'d',key=q+st.clientWidth+'x'+st.clientHeight;if(e.dataset.k===key)return;e.dataset.k=key;['qu','qr','ql'].forEach(c=>e.classList.remove(c));if(q!=='d')e.classList.add('q'+q);e.style.setProperty('--bh',Math.round(st.clientHeight*.6)+'px')}
+function monSayFill(e){const m=e.firstChild;if(!m)return;const q=(e.classList.contains('qr')?'r':e.classList.contains('ql')?'l':'d'),t=e.dataset.t||'';if(q=='d'||q=='u'){if(m.querySelector('i')||m.textContent!==t)m.textContent=t}else m.innerHTML=[...t].map(c=>'<i>'+esc(c)+'</i>').join('')}
+function monSayPos(){const e=$('#msay'),st=$('#mstage');if(!e||!st)return;const q=MS.fs?(MS.fq||'d'):'d',key=q+st.clientWidth+'x'+st.clientHeight;if(e.dataset.k===key)return;e.dataset.k=key;['qu','qr','ql'].forEach(c=>e.classList.remove(c));if(q!=='d')e.classList.add('q'+q);monSayFill(e);e.style.setProperty('--bh',Math.round(st.clientHeight*.6)+'px')}
 function monRoom(){const tr=$('#mtray');if(tr)tr.dataset.q=MS.fq||'d'}
 
 function monStart(){monStop();MS.tl=performance.now();MS.raf=requestAnimationFrame(monLoop);MS.iv=setInterval(monTick,1000)}
@@ -919,7 +929,7 @@ let X=null,Y=null;
 if(MS.grab){if(MS.sqz){X=MS.sqz.x;Y=MS.sqz.y}}
 else if(MS.sq){const q=MS.sq,p=(now-q.t)/(q.dec?320:260);if(p>=1)MS.sq=null;else{const k=q.dec?Math.pow(1-p,2):Math.sin(Math.PI*p);X=q.x?{end:q.x.end,A:q.x.A*k}:null;Y=q.y?{end:q.y.end,A:q.y.A*k}:null}}
 monWarp(X,Y);
-const gs=MS.grab?1.05:1;pic.style.transform=`translate(${MS.mx}px,${-MS.my}px)`;pf.style.transform=`scaleX(${MS.fd})`;let rc;if(MS.fs){let tg;const nf=MS.grab&&monNear(sr.width/2+MS.mx,sr.height-MS.my-pic.offsetHeight/2);if(nf){tg=Math.atan2(nf.x-(sr.width/2+MS.mx),-(nf.y-(sr.height-MS.my-pic.offsetHeight/2)))}else tg=(gyOn()&&GY.got&&GY.m>.25)?Math.atan2(-GY.sx,GY.sy):0;let d=tg-GY.rot;d=Math.atan2(Math.sin(d),Math.cos(d));GY.rot+=d*(nf?.3:MS.grab?.05:.18);rc=`rotate(${GY.rot}rad)`}else{GY.rot*=.8;GY.lean+=((gyOn()&&!MS.grab?GY.x*16:0)-GY.lean)*.15;rc=`rotate(${GY.lean}deg)`}
+const gs=MS.grab?1.05:1;pic.style.transform=`translate(${MS.mx}px,${-MS.my}px)`;pf.style.transform=`scaleX(${MS.fd})`;let rc;if(MS.fs){let tg;const nf=MS.grab&&monNear(sr.width/2+MS.mx,sr.height-MS.my-pic.offsetHeight/2);if(nf){tg=Math.atan2(nf.x-(sr.width/2+MS.mx),-(nf.y-(sr.height-MS.my-pic.offsetHeight/2)))}else tg=(gyOn()&&GY.got&&GY.m>.25)?Math.atan2(-GY.sx,GY.sy):0;let d=tg-GY.rot;d=Math.atan2(Math.sin(d),Math.cos(d));GY.rot+=d*(nf?.3:MS.grab?.05:.18);rc=`rotate(${GY.rot*(MS.fd<0?-1:1)}rad)`}else{GY.rot*=.8;GY.lean+=((gyOn()&&!MS.grab?GY.x*16:0)-GY.lean)*.15;rc=`rotate(${GY.lean}deg)`}
 const cs=MS.fs?(MS.chgV||0):0;ps.style.transform=`scale(${gs}) ${rc} scale(${1+.14*cs},${1-.32*cs})`}
 /* 變形:把圖切成格子,靠牆的那一側壓得越多;左右和上下可以同時壓(牆角) */
 function monWarp(X,Y){const mw=$('#mw'),mpi=$('#mpi');if(!mw||!mpi)return;const img=mpi.querySelector('img'),sig=(X||Y)&&img?(X?X.end+X.A.toFixed(2):'-')+'|'+(Y?Y.end+Y.A.toFixed(2):'-')+'|'+img.src.length:'off';if(sig===MS.wsig)return;MS.wsig=sig;
@@ -936,7 +946,7 @@ function monUpd(){const i=MS.i,m=MS.m,a=m.aff[i]||0,lv=lvOf(a),nx=LVT[lv+1],d=m.
 $('#mlv').textContent=`Lv${lv+1} ${LVN[lv]}`;$('#mbi').style.width=(nx?(a-LVT[lv])/(nx-LVT[lv])*100:100)+'%';$('#mbt').textContent=`好感度 ${a}${nx?' / '+nx:'(已滿)'}`;
 $('#mpref').innerHTML=`<span>喜歡:${d.like?fd(like):'❓ 還不知道'}</span><span>討厭:${d.hate?fd(hate):'❓ 還不知道'}</span>`;
 $('#mach').innerHTML=m.ach[i]?`🏅 隱藏成就「${ACH[i][0]}」達成!<br><small>${ACH[i][3]}</small>`:`🔒 隱藏成就:??? <small>(每隻怪客的都不一樣,多試試各種互動)</small>`}
-function monSay(t){const e=$('#msay');if(!e)return;e.innerHTML='<span class="mst"></span>';e.firstChild.textContent=t;e.classList.add('on');clearTimeout(MS.st);MS.st=setTimeout(()=>e.classList.remove('on'),3000)}
+function monSay(t){const e=$('#msay');if(!e)return;t=trText(t);e.dataset.t=t;e.innerHTML='<span class="mst"></span>';monSayFill(e);e.classList.add('on');clearTimeout(MS.st);MS.st=setTimeout(()=>e.classList.remove('on'),3000)}
 function monFace(e,cls,back){const p=$('#mpi');if(!p)return;MS.fn=e;MS.fT=Date.now();let n=e,fb=null;if(typeof e=='string'){n=EXR[e];if(!IMG['m'+MS.i+'_'+n]){fb={sleep:[0,'fsleep'],dizzy:[4,'fdizzy'],shy:[3,'fshy'],sq:[5,'']}[e];n=fb[0]}}
 p.innerHTML=monImg(MS.i,n,'mbig')+(fb&&fb[1]=='fdizzy'?'<i class="odz">💫</i>':fb&&fb[1]=='fshy'?'<i class="obl l"></i><i class="obl r"></i>':'');MCL.forEach(c=>p.classList.remove(c));if(fb&&fb[1])p.classList.add(fb[1]);void p.offsetWidth;if(cls)p.classList.add(cls);
 clearTimeout(MS.ft);if(back)MS.ft=setTimeout(()=>{const q=$('#mpi');if(q&&!MS.busy&&!MS.drag&&!MS.asleep&&!MS.dz&&!MS.grab){MCL.forEach(c=>q.classList.remove(c));q.innerHTML=monImg(MS.i,0,'mbig')}},back)}
