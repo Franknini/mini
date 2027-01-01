@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>體感機甲拳擊 v2</title>
+<title>體感機甲拳擊 v3</title>
 <style>
 :root{color-scheme:light dark;--bg:#dfe6f0;--fg:#162033;--panel:#ffffffd9}
 @media(prefers-color-scheme:dark){:root{--bg:#121a2a;--fg:#e8edf6;--panel:#1f2a40d9}}
@@ -10,11 +10,13 @@ body{margin:0;overflow:hidden;background:var(--bg);color:var(--fg);font:14px/1.7
 canvas{display:block}
 #hud,#go{position:fixed;background:var(--panel);border-radius:8px;padding:10px 14px}
 #hud{top:10px;left:10px;white-space:pre-line}
+#flash{position:fixed;inset:0;pointer-events:none;opacity:0}
 video{position:fixed;right:10px;bottom:10px;width:240px;transform:scaleX(-1)}
 #go{top:50%;left:50%;transform:translate(-50%,-50%);font:inherit;font-size:20px;color:var(--fg);border:2px solid #3a8fe0;cursor:pointer}
 </style>
 <div id="hud"></div>
 <video playsinline muted></video>
+<div id="flash"></div>
 <button id="go">開啟相機開始</button>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
@@ -37,15 +39,23 @@ class Euro{
 }
 
 // 合成音效
-let ac;
+let ac,out;
 function tone(type,f0,f1,dur,vol){
   if(!ac)return;
   const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
   o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
-  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur);
+  o.connect(g).connect(out);o.start(t);o.stop(t+dur);
 }
-const clang=v=>{tone('sine',160,32,.35,v);for(const f of [431,673,1187])tone('square',f,f*.96,.2,v*.09)};
+function noise(dur,vol,freq){
+  if(!ac)return;
+  const b=ac.createBuffer(1,ac.sampleRate*dur,ac.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**2;
+  const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  n.buffer=b;f.type='lowpass';f.frequency.value=freq;g.gain.value=vol;
+  n.connect(f).connect(g).connect(out);n.start();
+}
+const clang=v=>{tone('sine',140,28,.5,v*1.8);tone('triangle',90,40,.3,v);noise(.16,v*2.5,3500);for(const f of [431,673,1187])tone('square',f,f*.96,.28,v*.13)};
 const stomp=()=>tone('sine',85,28,.16,.3), click=()=>tone('square',1900,500,.035,.07);
 
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
@@ -97,7 +107,7 @@ function pose(ft,b){
   root.position.copy(ft.pos);root.rotation.y=ft.yaw;root.updateMatrixWorld();
   const up=b.up, side=r=>r.clone().addScaledVector(up,-r.dot(up)).normalize();
   const rs=side(b.rs), rh=side(X.clone().lerp(b.rs,.4));
-  const base=V(b.sway,.88-b.crouch,b.crouch*.22);
+  const base=V(b.sway,.88-b.crouch,b.crouch*.22+(b.bend||0)*.18);
   const waist=base.clone().addScaledVector(up,.2), neck=waist.clone().addScaledVector(up,.33);
   torso(parts.lower,base,rh,up);torso(parts.upper,waist,rs,up);
   parts.head.position.copy(neck);parts.head.rotation.set(b.pitch,b.yaw,0,'YXZ');
@@ -138,15 +148,21 @@ const body=newBody(), dummy=newBody(), rs0=X.clone();
 const P=Array.from({length:33},()=>V());
 const F=P.map(()=>[new Euro(),new Euro(),new Euro()]);
 const hy=new Euro(.8,1.5), hp=new Euro(.8,1.5), fC=new Euro(1.5,6), fB=new Euro(1.2,3), fS=new Euro(1.5,6);
-const arm=guard().map(([du,df])=>({du,df,dir:V(0,0,-1),t:null,fwd:0,prev:null,last:null,cool:0}));
+const arm=guard().map(([du,df])=>({du,df,dir:V(0,0,-1),t:null,fwd:0,hand:0,prev:null,last:null,cool:0}));
 let cal=null, wantCal=true, lm=null, fpv=false, assist=.9, hits=0, lastPower=0, ms=0, stopUntil=0;
 let msg='按下按鈕開始', note='', neck=pose(me,body);
 pose(foe,dummy);
 
+const fK=new Euro(1,.005), $flash=document.getElementById('flash');
+const ring=new THREE.Mesh(new THREE.RingGeometry(.05,.075,40),new THREE.MeshBasicMaterial({color:0xfff2c0,transparent:true,side:THREE.DoubleSide,depthTest:false}));
+ring.visible=false;scene.add(ring);
+let flash=0, zoom=0, shown=body, enemyOn=true, nextAtk=1e12, atk=null, taken=0;
+
 function recalibrate(){
   wantCal=true;note='';
-  [...F.flat(),hy,hp,fC,fB,fS].forEach(f=>f.x=null);
+  [...F.flat(),hy,hp,fC,fB,fS,fK].forEach(f=>f.x=null);
   arm.forEach(a=>{a.prev=null;a.t=null});
+  nextAtk=performance.now()+4000;
 }
 
 function track(res,dt){
@@ -157,9 +173,12 @@ function track(res,dt){
   const px=i=>V(n[i].x*video.videoWidth,n[i].y*video.videoHeight);
   const mid=(a,b)=>px(a).add(px(b)).multiplyScalar(.5);
   const sm=mid(11,12), hm=mid(23,24), sw=px(11).distanceTo(px(12)), hips=seen(23)&&seen(24);
+  let pa=0,wa=0;
+  for(const [i,j] of [[11,12],[7,8],[7,11],[8,12],[0,11],[0,12]]){pa+=px(i).distanceTo(px(j));wa+=Math.hypot(raw[i].x-raw[j].x,raw[i].y-raw[j].y)}
+  const scale=fK.f(pa/Math.max(wa,.05),dt), hS=(video.videoHeight/2-sm.y)/scale;   // 每公尺像素、肩高
   if(wantCal){
     const r=raw[12].clone().sub(raw[11]);
-    cal={body:Math.atan2(-r.z,r.x),sm,sw,torso:hips?hm.y-sm.y:0,lean:null,yaw:null};
+    cal={body:Math.atan2(-r.z,r.x),sm,hm,torso:hips?(hm.y-sm.y)/scale:0,k:scale,hS,lean:null,yaw:null};
     wantCal=false;
   }
   raw.forEach((p,i)=>{
@@ -167,19 +186,21 @@ function track(res,dt){
     ['x','y','z'].forEach((c,j)=>{const f=F[i][j];f.f(p[c],dt,seen(i));P[i][c]=f.x+f.d*.02});
   });
 
-  // 彎腰與蹲下分開算：身體下沉量扣掉彎腰造成的部分，剩下的就是蹲
-  let bend=0;
+  // 彎腰：身體靠近鏡頭、軀幹變短或前傾；蹲下：髖部下沉
+  const drop=cal.hS-hS;
+  const near=video.videoWidth*.8*(1/cal.k-1/scale);
+  let bend=Math.asin(clamp((near-.04)/.55,0,.95))*clamp(drop/.06,0,1), crouch;
   if(hips&&cal.torso>0){
     const t=P[11].clone().add(P[12]).sub(P[23]).sub(P[24]).multiplyScalar(.5);
     const lean=Math.atan2(-t.z,t.y);
     if(cal.lean===null)cal.lean=lean;
-    const ratio=(hm.y-sm.y)/cal.torso*cal.sw/sw;
-    bend=clamp(Math.max(lean-cal.lean,ratio<.92?Math.acos(Math.max(0,ratio)):0),0,1.2);
-  }
-  const drop=(sm.y-cal.sm.y)*.36*Math.cos(cal.body)/cal.sw;
-  body.crouch=fC.f(clamp(drop-.45*(1-Math.cos(bend))-.03,0,.42),dt);
-  body.bend=fB.f(bend,dt);
-  const lat=fS.f(clamp(-(sm.x-cal.sm.x)*.36/cal.sw,-.4,.4),dt);
+    const ratio=(hm.y-sm.y)/scale/cal.torso;
+    bend=Math.max(bend,lean-cal.lean,ratio<.93?Math.acos(Math.max(0,ratio)):0);
+    crouch=(hm.y-cal.hm.y)/cal.k;
+  }else crouch=drop-.55*(1-Math.cos(bend));
+  body.crouch=fC.f(clamp(crouch-.04,0,.42),dt);
+  body.bend=fB.f(clamp(bend,0,1.2),dt);
+  const lat=fS.f(clamp(-(sm.x-cal.sm.x)/cal.k,-.4,.4),dt);
   body.sway=lat*.4;
 
   // 拍得到腳就照你的蹲法，否則用拳擊手蹲法
@@ -199,7 +220,7 @@ function track(res,dt){
     // 出拳偵測：手腕以前進方向為主快速推出
     const S=P[11+i], E=P[13+i], W=P[15+i], r=W.clone().sub(S), a=arm[i];
     const vel=a.prev?r.clone().sub(a.prev).divideScalar(dt):V();
-    a.prev=r;a.fwd=-r.z;
+    a.prev=r;a.fwd=-r.z;a.hand=Math.max(vel.length(),a.hand*.7);
     a.du.copy(E).sub(S).normalize();a.df.copy(W).sub(E).normalize();
     const vf=-vel.z;
     if(a.t===null&&vf>1.1&&vf>Math.abs(vel.x)&&vf>Math.abs(vel.y)&&a.fwd>.12){a.t=0;a.max=a.fwd;a.power=vf;a.clicked=false}
@@ -232,28 +253,75 @@ function armPose(i,dt){
 
 const sparks=[], sparkGeo=new THREE.BoxGeometry(.012,.012,.07), sparkMat=new THREE.MeshBasicMaterial({color:0xffb020});
 function burst(at){
-  for(let i=0;i<24;i++){
+  for(let i=0;i<45;i++){
     const m=new THREE.Mesh(sparkGeo,sparkMat);m.position.copy(at);
-    m.userData={v:V(Math.random()-.5,Math.random()-.3,Math.random()-.5).multiplyScalar(5),t:.3};
+    m.userData={v:V(Math.random()-.5,Math.random()-.3,Math.random()-.5).multiplyScalar(7),t:.3};
     scene.add(m);sparks.push(m);
   }
 }
 
+const smooth=x=>x*x*(3-2*x), LIMB=/Upper|Fore|Fist|Thigh|Shin|Foot/;
+function strike(ft,part,power,at,yaw){
+  const head=part==='head', soft=LIMB.test(part), k=soft?.4:1;
+  ft.react={t:0,dur:soft?.25:head?.6+power*.12:.4+power*.06,amp:(soft?.15:head?.65:.4)*(.7+power*.18),head,s:Math.random()<.5?-1:1};
+  ft.vel.addScaledVector(V(0,0,-1).applyAxisAngle(Y,yaw),power*(soft?.3:head?1.2:.85));
+  ft.parts[part].children[0].material.emissive.set(0xff7700);
+  stopUntil=performance.now()+(60+power*35)*k;shake=.025*power*k;zoom=3*power*k;
+  flash=.12*power*k;$flash.style.background=ft===me?'#f22':'#fff';
+  ring.position.copy(at);ring.scale.setScalar(1);ring.material.opacity=1;ring.visible=true;
+  burst(at);clang(.12+power*.12*k);
+}
+
+// 擊退硬直：這段時間姿勢由動畫接管
+function react(ft,b,dt){
+  const r=ft.react;if(!r)return b;
+  r.t+=dt;if(r.t>=r.dur){ft.react=null;return b}
+  const x=r.t/r.dur, e=(x<.15?x/.15:smooth((1-x)/.85))*r.amp, w=Math.min(1,e*1.8);
+  const fling=[[V(-.7,-.5,.5),V(-.4,.7,.2)],[V(.7,-.5,.5),V(.4,.7,.2)]];
+  return {...b,up:b.up.clone().applyAxisAngle(X,e),rs:b.rs.clone().applyAxisAngle(Y,e*.6*r.s),
+    pitch:b.pitch+e*(r.head?1.1:.3),yaw:b.yaw+(r.head?r.s*e*.7:0),crouch:b.crouch+e*.15,
+    arms:b.arms.map((a,i)=>a.map((d,j)=>d.clone().lerp(fling[i][j].normalize(),w).normalize()))};
+}
+
+function enemy(dt,now){
+  dummy.arms=guard();
+  if(foe.react){atk=null;nextAtk=Math.max(nextAtk,now+800);return}
+  if(!atk){
+    if(enemyOn&&!me.react&&now>nextAtk&&me.pos.distanceTo(foe.pos)<1.05)atk={t:0,i:Math.random()<.5?0:1,part:Math.random()<.6?'head':'upper'};
+    return;
+  }
+  atk.t+=dt;
+  const {t,i}=atk, s=i?1:-1, g=dummy.arms[i], fist=foe.parts[i?'rFist':'lFist'];
+  if(t>.25&&!atk.aim)atk.aim=me.parts[atk.part].children[0].getWorldPosition(V());   // 先鎖定，你才閃得掉
+  const wind=Math.min(1,t/.3)*(1-clamp((t-.5)/.1,0,1));
+  g[0].lerp(V(s*.4,-.7,.6).normalize(),wind).normalize();g[1].lerp(V(-s*.3,.7,-.5).normalize(),wind).normalize();
+  const ext=clamp((t-.5)/.1,0,1)*(1-clamp((t-.72)/.25,0,1));
+  if(ext>0){const d=foe.root.worldToLocal(atk.aim.clone()).sub(foe.parts[i?'rUpper':'lUpper'].position).normalize();g[0].lerp(d,ext).normalize();g[1].lerp(d,ext).normalize()}
+  if(t<.5)fist.children[0].material.emissive.set(0xaa1100);   // 蓄力時拳頭發紅
+  if(t>.62&&!atk.done){
+    atk.done=true;
+    const where=n=>me.parts[n].children[0].getWorldPosition(V()), at=fist.children[0].getWorldPosition(V());
+    if(['lFist','rFist'].some(n=>where(n).distanceTo(at)<.17))strike(me,'lFist',1.5,at,foe.yaw);   // 格擋
+    else{
+      const part=['head','upper','lower'].find(n=>at.distanceTo(where(n))<me.parts[n].userData.radius+.11);
+      if(part){taken++;strike(me,part,2+Math.random(),at,foe.yaw)}
+    }
+  }
+  if(t>1){atk=null;nextAtk=now+1200+Math.random()*1800}
+}
+
 function hit(i,dt,now){
-  const g=me.parts[i?'rFist':'lFist'], a=arm[i];
-  const p=V(0,.06,0).applyQuaternion(g.quaternion).add(g.position);   // 相對身體，走路不算拳速
-  const v=a.last?p.clone().sub(a.last).divideScalar(dt):V();a.last=p;
-  if(v.length()<1.4||now<a.cool)return;
-  const at=me.root.localToWorld(p.clone()), dir=v.clone().applyAxisAngle(Y,me.yaw);
+  const a=arm[i], g=me.parts[i?'rFist':'lFist'];
+  // 拳速只看手臂相對肩膀的移動，蹲下、彎腰、走位都不算
+  const rel=body.arms[i][0].clone().multiplyScalar(.3).addScaledVector(body.arms[i][1],.34);
+  const v=a.last?rel.clone().sub(a.last).divideScalar(dt):V();a.last=rel;
+  if(v.length()<1.4||a.hand<1||now<a.cool)return;
+  const at=me.root.localToWorld(V(0,.06,0).applyQuaternion(g.quaternion).add(g.position)), dir=v.clone().applyAxisAngle(Y,me.yaw);
   for(const [name,q] of Object.entries(foe.parts)){
-    const m=q.children[0], c=m.getWorldPosition(V());
+    const c=q.children[0].getWorldPosition(V());
     if(at.distanceTo(c)<q.userData.radius+.08&&dir.dot(c.sub(at))>0){
-      const power=clamp(Math.max(a.t!==null?a.power:0,v.length()*.5),1,4);
-      const limb=/Upper|Fore|Fist|Thigh|Shin|Foot/.test(name);
-      a.cool=now+350;hits++;lastPower=power;
-      stopUntil=now+40+power*18;shake=.012*power;
-      burst(at);clang(.12+power*.1);m.material.emissive.set(0xff8800);
-      foe.vel.addScaledVector(V(0,0,-1).applyAxisAngle(Y,me.yaw),power*.8*(limb?.3:1));
+      a.cool=now+400;hits++;
+      strike(foe,name,clamp(Math.max(a.t!==null?a.power:0,v.length()*.5),1,4),at,me.yaw);
       return;
     }
   }
@@ -271,20 +339,24 @@ function loop(t){
     const pdt=clamp((now-poseT)/1000,.001,.1);poseT=now;
     track(res,pdt);
   }
-  if(now>stopUntil){   // 頓幀時畫面定住，追蹤照常
-    foe.pos.addScaledVector(foe.vel,dt);foe.vel.multiplyScalar(Math.exp(-5*dt));
-    if(foe.pos.length()>4)foe.pos.setLength(4);
+  if(now>stopUntil){
+    for(const f of [me,foe]){f.pos.addScaledVector(f.vel,dt);f.vel.multiplyScalar(Math.exp(-5*dt));if(f.pos.length()>4)f.pos.setLength(4)}
     const away=me.pos.clone().sub(foe.pos), err=away.length()-RANGE;
-    if(Math.abs(err)>.06)me.pos.addScaledVector(away.normalize(),-clamp(err,-1.4*dt,1.4*dt));
+    if(!me.react&&Math.abs(err)>.06)me.pos.addScaledVector(away.normalize(),-clamp(err,-1.4*dt,1.4*dt));
     me.yaw=Math.atan2(me.pos.x-foe.pos.x,me.pos.z-foe.pos.z);foe.yaw=me.yaw+Math.PI;
     const k0=lm?armPose(0,dt):0, k1=lm?armPose(1,dt):0;
-    body.rs.copy(rs0).applyAxisAngle(Y,(k1-k0)*.4*assist);   // 出拳帶肩
+    body.rs.copy(rs0).applyAxisAngle(Y,(k1-k0)*.4*assist);
     walk(me,body.stance,dt);walk(foe,STANCE,dt);
-    neck=pose(me,body);pose(foe,dummy);
+    enemy(dt,now);
+    shown=react(me,body,dt);
+    neck=pose(me,shown);pose(foe,react(foe,dummy,dt));
     scene.updateMatrixWorld();
-    if(lm){hit(0,dt,now);hit(1,dt,now)}
+    if(lm&&!me.react){hit(0,dt,now);hit(1,dt,now)}else arm.forEach(a=>{a.last=null;a.t=null});
   }
-  for(const q of Object.values(foe.parts))q.children[0].material.emissive.multiplyScalar(Math.exp(-8*dt));
+  for(const q of [...Object.values(foe.parts),...Object.values(me.parts)])q.children[0].material.emissive.multiplyScalar(Math.exp(-8*dt));
+  if(ring.visible){ring.scale.multiplyScalar(Math.exp(13*dt));ring.material.opacity-=dt*4;ring.lookAt(cam.position);ring.visible=ring.material.opacity>0}
+  flash*=Math.exp(-12*dt);$flash.style.opacity=flash;
+  zoom*=Math.exp(-9*dt);cam.fov=75-zoom;cam.updateProjectionMatrix();
   for(let i=sparks.length-1;i>=0;i--){
     const m=sparks[i],u=m.userData;u.t-=dt;u.v.y-=9*dt;
     m.position.addScaledVector(u.v,dt);m.lookAt(m.position.clone().add(u.v));
@@ -293,11 +365,11 @@ function loop(t){
 
   me.parts.head.visible=!fpv;
   if(fpv){
-    cam.position.copy(me.root.localToWorld(neck.clone().addScaledVector(body.up,.15).add(V(0,0,-.07))));
-    cam.rotation.set(body.pitch,me.yaw+body.yaw,0,'YXZ');
+    cam.position.copy(me.root.localToWorld(neck.clone().addScaledVector(shown.up,.15).add(V(0,0,-.07))));
+    cam.rotation.set(body.pitch+(shown.pitch-body.pitch)*.35,me.yaw+body.yaw+(shown.yaw-body.yaw)*.35,0,'YXZ');
   }else{
-    cam.position.copy(me.root.localToWorld(V(.95,1.9,1.5)));
-    cam.lookAt(me.root.localToWorld(V(0,1.15,-.6)));
+    cam.position.copy(me.root.localToWorld(V(.8,1.8,1.2)));
+    cam.lookAt(me.root.localToWorld(V(0,1.25,-.7)));
   }
   const s=shake*(fpv?.3:1);shake*=Math.exp(-12*dt);
   cam.position.x+=(Math.random()-.5)*s*2;cam.position.y+=(Math.random()-.5)*s*2;
@@ -309,7 +381,9 @@ function loop(t){
   蹲下 ${Math.round(body.crouch*100)} 公分，彎腰 ${Math.round(body.bend*57.3)} 度
   ${body.legs?'有拍到腳：照你的蹲法':'沒拍到腳：拳擊手蹲法'}
   辨識耗時 ${ms.toFixed(0)} 毫秒
-  命中 ${hits} 次，上次力道 ${lastPower.toFixed(1)}`.trim():msg;
+  命中 ${hits} 次，被打中 ${taken} 次
+  E：敵人出拳 ${enemyOn?'開':'關'}
+  ${me.react?'被擊退中，暫時不能控制':''}`.trim():msg;
   renderer.render(scene,cam);
 }
 requestAnimationFrame(loop);
@@ -317,13 +391,14 @@ requestAnimationFrame(loop);
 addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(k==='v')fpv=!fpv;
+  if(k==='e'){enemyOn=!enemyOn;atk=null}
   if(k==='c'){note='看著螢幕站直，3 秒後校正';setTimeout(recalibrate,3000)}
   if(k==='['||k===']')assist=clamp(assist+(k===']'?.1:-.1),0,1);
 });
 
 go.onclick=async()=>{
   go.remove();
-  ac=new AudioContext();
+  ac=new AudioContext();out=ac.createDynamicsCompressor();out.connect(ac.destination);
   try{
     msg='開啟相機中…';
     video.srcObject=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60}}});
