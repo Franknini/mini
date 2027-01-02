@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>體感機甲拳擊 v3</title>
+<title>體感機甲拳擊 v5</title>
 <style>
 :root{color-scheme:light dark;--bg:#dfe6f0;--fg:#162033;--panel:#ffffffd9}
 @media(prefers-color-scheme:dark){:root{--bg:#121a2a;--fg:#e8edf6;--panel:#1f2a40d9}}
@@ -11,12 +11,19 @@ canvas{display:block}
 #hud,#go{position:fixed;background:var(--panel);border-radius:8px;padding:10px 14px}
 #hud{top:10px;left:10px;white-space:pre-line}
 #flash{position:fixed;inset:0;pointer-events:none;opacity:0}
+#cams{position:fixed;left:10px;bottom:10px;background:var(--panel);border-radius:8px;padding:8px 12px;display:none}
+select{max-width:220px;font:inherit}
+video#v2{right:260px;transform:none}
+#pop{position:fixed;top:18%;width:100%;text-align:center;font-weight:800;color:#ffb020;text-shadow:0 2px 8px #000a;pointer-events:none;opacity:0}
 video{position:fixed;right:10px;bottom:10px;width:240px;transform:scaleX(-1)}
 #go{top:50%;left:50%;transform:translate(-50%,-50%);font:inherit;font-size:20px;color:var(--fg);border:2px solid #3a8fe0;cursor:pointer}
 </style>
 <div id="hud"></div>
 <video playsinline muted></video>
+<video id="v2" playsinline muted></video>
+<div id="cams">前鏡頭 <select id="camF"></select><br>側鏡頭 <select id="camS"></select></div>
 <div id="flash"></div>
+<div id="pop"></div>
 <button id="go">開啟相機開始</button>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
@@ -148,20 +155,91 @@ const body=newBody(), dummy=newBody(), rs0=X.clone();
 const P=Array.from({length:33},()=>V());
 const F=P.map(()=>[new Euro(),new Euro(),new Euro()]);
 const hy=new Euro(.8,1.5), hp=new Euro(.8,1.5), fC=new Euro(1.5,6), fB=new Euro(1.2,3), fS=new Euro(1.5,6);
-const arm=guard().map(([du,df])=>({du,df,dir:V(0,0,-1),t:null,fwd:0,hand:0,prev:null,last:null,cool:0}));
+const arm=guard().map(([du,df])=>({du,df,dir:V(0,0,-1),t:null,fwd:0,hist:[],ready:true,speed:0,straight:false,hit:false,bent:0}));
 let cal=null, wantCal=true, lm=null, fpv=false, assist=.9, hits=0, lastPower=0, ms=0, stopUntil=0;
 let msg='按下按鈕開始', note='', neck=pose(me,body);
 pose(foe,dummy);
 
-const fK=new Euro(1,.005), $flash=document.getElementById('flash');
+const fK=new Euro(1,.005), $flash=document.getElementById('flash'), $pop=document.getElementById('pop');
+let minSpeed=1;
 const ring=new THREE.Mesh(new THREE.RingGeometry(.05,.075,40),new THREE.MeshBasicMaterial({color:0xfff2c0,transparent:true,side:THREE.DoubleSide,depthTest:false}));
 ring.visible=false;scene.add(ring);
 let flash=0, zoom=0, shown=body, enemyOn=true, nextAtk=1e12, atk=null, taken=0;
 
+// 側邊相機：算出它自己的朝向，轉到和正面相機同一個座標
+const $=id=>document.getElementById(id), video2=$('v2'), camF=$('camF'), camS=$('camS');
+const side={p:null,v:null,vis:null,t:0,yaw:0,cal:true,on:false};
+let lm2=null, videoT2=-1, lag=.05;
+function trackSide(res,now){
+  const w=res.worldLandmarks[0], n=res.landmarks[0];
+  if(!w)return;
+  const raw=w.map(p=>V(-p.x,-p.y,p.z));
+  if(side.cal){   // 側面看臉的朝向最清楚
+    const f=raw[0].clone().sub(raw[7].clone().add(raw[8]).multiplyScalar(.5));
+    side.yaw=Math.atan2(-f.x,-f.z);side.cal=false;side.p=null;
+  }
+  raw.forEach(p=>p.applyAxisAngle(Y,-side.yaw));
+  const dt=Math.max((now-side.t)/1000,.01);
+  side.v=raw.map((p,i)=>side.p&&dt<.2?p.clone().sub(side.p[i]).divideScalar(dt).lerp(side.v[i],.5):V());
+  side.p=raw;side.t=now;
+  side.vis=n.map((l,i)=>l.y<1?w[i].visibility??1:0);
+}
+
+// 合併：每台相機在自己的深度方向最不準，那個方向權重調低
+function fuse(a,wa,da,b,wb,db){
+  let A=0,B=0,C=0,x=0,z=0;
+  for(const [p,w,d] of [[a,wa,da],[b,wb,db]]){
+    const xx=w*(1-.85*d.x*d.x), xz=-w*.85*d.x*d.z, zz=w*(1-.85*d.z*d.z);
+    A+=xx;B+=xz;C+=zz;x+=xx*p.x+xz*p.z;z+=xz*p.x+zz*p.z;
+  }
+  const det=A*C-B*B;
+  a.set((C*x-B*z)/det,(a.y*wa+b.y*wb)/(wa+wb),(A*z-B*x)/det);
+}
+function merge(raw,w,seen){
+  const ok=raw.map((_,i)=>seen(i)), age=(performance.now()-side.t)/1000;
+  side.on=!!side.p&&age<.3;
+  if(!side.on)return ok;
+  const q=side.p.map((p,i)=>p.clone().addScaledVector(side.v[i],Math.min(age+lag,.15)));   // 補手機的延遲
+  const mid=a=>a[11].clone().add(a[12]).multiplyScalar(.5), cF=mid(raw), cS=mid(q);
+  raw.forEach(p=>p.sub(cF));q.forEach(p=>p.sub(cS));
+  const D=(i,j)=>raw[i].distanceTo(q[j]);   // 側面容易把左右手認反
+  const flip=D(13,14)+D(14,13)+D(15,16)+D(16,15)<(D(13,13)+D(14,14)+D(15,15)+D(16,16))*.7;
+  const dF=V(0,0,1).applyAxisAngle(Y,-cal.body), dS=V(0,0,1).applyAxisAngle(Y,-side.yaw);
+  raw.forEach((p,i)=>{
+    const j=flip&&i>10?(i%2?i+1:i-1):i;
+    const a=ok[i]?w[i].visibility??1:.15, b=side.vis[j];
+    fuse(p,a*a+.01,dF,q[j],b*b+.01,dS);
+    ok[i]=ok[i]||b>.5;
+  });
+  raw.forEach(p=>p.add(cF));
+  return ok;
+}
+
+async function openCam(el,id){
+  el.srcObject?.getTracks().forEach(t=>t.stop());
+  el.srcObject=await navigator.mediaDevices.getUserMedia({video:{deviceId:id?{exact:id}:undefined,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60}}});
+  await el.play();
+}
+async function listCams(){
+  const keep=camS.value, list=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+  camF.length=camS.length=0;camS.add(new Option('不使用',''));
+  list.forEach((d,i)=>{for(const sel of [camF,camS])sel.add(new Option(d.label||'相機 '+(i+1),d.deviceId))});
+  camF.value=video.srcObject.getVideoTracks()[0].getSettings().deviceId;camS.value=keep;
+  $('cams').style.display='block';
+}
+navigator.mediaDevices?.addEventListener('devicechange',()=>{if(lm)listCams()});
+camF.onchange=async()=>{camF.blur();try{await openCam(video,camF.value);recalibrate()}catch(e){note='前鏡頭開啟失敗：'+e.message}};
+camS.onchange=async()=>{
+  camS.blur();side.p=null;video2.srcObject?.getTracks().forEach(t=>t.stop());video2.srcObject=null;
+  if(!camS.value)return;
+  try{await openCam(video2,camS.value);note='面向螢幕站直，5 秒後校正';setTimeout(recalibrate,5000)}
+  catch(e){note='側鏡頭開啟失敗：'+e.message}
+};
+
 function recalibrate(){
-  wantCal=true;note='';
+  wantCal=true;note='';side.cal=true;side.p=null;
   [...F.flat(),hy,hp,fC,fB,fS,fK].forEach(f=>f.x=null);
-  arm.forEach(a=>{a.prev=null;a.t=null});
+  arm.forEach(a=>{a.hist=[];a.t=null});
   nextAtk=performance.now()+4000;
 }
 
@@ -181,10 +259,9 @@ function track(res,dt){
     cal={body:Math.atan2(-r.z,r.x),sm,hm,torso:hips?(hm.y-sm.y)/scale:0,k:scale,hS,lean:null,yaw:null};
     wantCal=false;
   }
-  raw.forEach((p,i)=>{
-    p.applyAxisAngle(Y,-cal.body);
-    ['x','y','z'].forEach((c,j)=>{const f=F[i][j];f.f(p[c],dt,seen(i));P[i][c]=f.x+f.d*.02});
-  });
+  raw.forEach(p=>p.applyAxisAngle(Y,-cal.body));
+  const ok=merge(raw,w,seen);
+  raw.forEach((p,i)=>['x','y','z'].forEach((c,j)=>{const f=F[i][j];f.f(p[c],dt,ok[i]);P[i][c]=f.x+f.d*.02}));
 
   // 彎腰：身體靠近鏡頭、軀幹變短或前傾；蹲下：髖部下沉
   const drop=cal.hS-hS;
@@ -217,15 +294,22 @@ function track(res,dt){
       k.z=Math.min(k.z,-.03);
     }else{body.stance[i].copy(STANCE[i]);body.knee[i].copy(KNEE[i])}
 
-    // 出拳偵測：手腕以前進方向為主快速推出
-    const S=P[11+i], E=P[13+i], W=P[15+i], r=W.clone().sub(S), a=arm[i];
-    const vel=a.prev?r.clone().sub(a.prev).divideScalar(dt):V();
-    a.prev=r;a.fwd=-r.z;a.hand=Math.max(vel.length(),a.hand*.7);
+    // 出拳偵測：只看畫面上手肘、手腕「相對肩膀」的移動（蹲下時一起動，不算），而且手要往前伸
+    const S=P[11+i], E=P[13+i], W=P[15+i], r=W.clone().sub(S), a=arm[i], now=performance.now();
+    a.fwd=-r.z;
     a.du.copy(E).sub(S).normalize();a.df.copy(W).sub(E).normalize();
-    const vf=-vel.z;
-    if(a.t===null&&vf>1.1&&vf>Math.abs(vel.x)&&vf>Math.abs(vel.y)&&a.fwd>.12){a.t=0;a.max=a.fwd;a.power=vf;a.clicked=false}
-    if(a.t!==null&&a.t<.12){
-      a.max=Math.max(a.max,a.fwd);a.power=Math.max(a.power,vf);
+    const rel=j=>px(j+i).sub(px(11+i)).divideScalar(scale);
+    const h={t:now,e:rel(13),w:rel(15),f:a.fwd,r};
+    if(a.du.dot(a.df)<.3)a.bent=now;
+    a.hist.push(h);while(a.hist.length>2&&now-a.hist[0].t>140)a.hist.shift();
+    const o=a.hist[0], moved=Math.max(h.e.distanceTo(o.e),h.w.distanceTo(o.w),side.on?h.r.distanceTo(o.r):0);
+    a.speed=(seen(15+i)||side.on)&&now-o.t>30?moved/(now-o.t)*1000:0;
+    if(a.speed<minSpeed*.5&&a.t===null)a.ready=true;
+    if(a.ready&&a.t===null&&a.speed>minSpeed&&moved>.09&&h.f-o.f>.04){a.t=0;a.power=a.speed;a.max=a.fwd;a.ready=a.hit=a.clicked=false}
+    if(a.t!==null&&a.t<.15){
+      a.power=Math.max(a.power,a.speed);a.max=Math.max(a.max,a.fwd);
+      const uppercut=o.w.y-h.w.y>.15&&o.w.y>.1;
+      a.straight=now-a.bent<450&&!uppercut&&(a.du.dot(a.df)>.2||h.w.length()<.22);
       a.dir.set(clamp(r.x,-.22,.22),clamp(r.y,-.25,.3),-.5).normalize();
     }
   }
@@ -246,14 +330,14 @@ function armPose(i,dt){
     if(k>=1&&!a.clicked){a.clicked=true;click()}
     if(k<=0){k=0;a.t=null}
   }
-  body.arms[i][0].copy(a.du).lerp(a.dir,k*assist).normalize();
-  body.arms[i][1].copy(a.df).lerp(a.dir,k*assist).normalize();
+  body.arms[i][0].copy(a.du).lerp(a.dir,a.straight?k*assist:0).normalize();
+  body.arms[i][1].copy(a.df).lerp(a.dir,a.straight?k*assist:0).normalize();
   return k;
 }
 
 const sparks=[], sparkGeo=new THREE.BoxGeometry(.012,.012,.07), sparkMat=new THREE.MeshBasicMaterial({color:0xffb020});
-function burst(at){
-  for(let i=0;i<45;i++){
+function burst(at,n){
+  for(let i=0;i<n;i++){
     const m=new THREE.Mesh(sparkGeo,sparkMat);m.position.copy(at);
     m.userData={v:V(Math.random()-.5,Math.random()-.3,Math.random()-.5).multiplyScalar(7),t:.3};
     scene.add(m);sparks.push(m);
@@ -261,15 +345,20 @@ function burst(at){
 }
 
 const smooth=x=>x*x*(3-2*x), LIMB=/Upper|Fore|Fist|Thigh|Shin|Foot/;
-function strike(ft,part,power,at,yaw){
-  const head=part==='head', soft=LIMB.test(part), k=soft?.4:1;
-  ft.react={t:0,dur:soft?.25:head?.6+power*.12:.4+power*.06,amp:(soft?.15:head?.65:.4)*(.7+power*.18),head,s:Math.random()<.5?-1:1};
-  ft.vel.addScaledVector(V(0,0,-1).applyAxisAngle(Y,yaw),power*(soft?.3:head?1.2:.85));
-  ft.parts[part].children[0].material.emissive.set(0xff7700);
-  stopUntil=performance.now()+(60+power*35)*k;shake=.025*power*k;zoom=3*power*k;
-  flash=.12*power*k;$flash.style.background=ft===me?'#f22':'#fff';
-  ring.position.copy(at);ring.scale.setScalar(1);ring.material.opacity=1;ring.visible=true;
-  burst(at);clang(.12+power*.12*k);
+function strike(ft,part,p,at,yaw){
+  const head=part==='head', soft=LIMB.test(part), k=soft?.4:1, lv=p<.3?0:p<.65?1:2, pick=x=>x[lv];
+  ft.react={t:0,dur:soft?.2:pick([.2,.45,head?1:.75]),amp:soft?.1:pick([.09,.3,head?.8:.55]),head,s:Math.random()<.5?-1:1};
+  ft.vel.addScaledVector(V(0,0,-1).applyAxisAngle(Y,yaw),pick([.3,1.4,3.4])*k);
+  ft.parts[part].children[0].material.emissive.set(pick([0x552200,0xcc5500,0xffaa22]));
+  stopUntil=performance.now()+pick([15,80,210])*k;
+  shake=pick([.004,.025,.1])*k;zoom=pick([0,3,11])*k;
+  flash=pick([0,.15,.6])*k;$flash.style.background=ft===me?'#f22':'#fff';
+  if(lv){ring.position.copy(at);ring.scale.setScalar(lv);ring.material.opacity=1;ring.visible=true}
+  burst(at,pick([5,22,80]));
+  if(lv===0){tone('triangle',320,150,.07,.22*k);noise(.04,.25,1500)}
+  else clang(pick([0,.22,.65])*(soft?.7:1));
+  if(lv===2){tone('sine',70,20,.9,1.6*k);noise(.45,1.4*k,700)}
+  if(ft===foe){$pop.textContent=`${pick(['輕擊','重擊','爆裂重擊'])} ${Math.round(p*100)}`;$pop.style.fontSize=pick([22,36,60])+'px';$pop.style.opacity=1}
 }
 
 // 擊退硬直：這段時間姿勢由動畫接管
@@ -301,27 +390,26 @@ function enemy(dt,now){
   if(t>.62&&!atk.done){
     atk.done=true;
     const where=n=>me.parts[n].children[0].getWorldPosition(V()), at=fist.children[0].getWorldPosition(V());
-    if(['lFist','rFist'].some(n=>where(n).distanceTo(at)<.17))strike(me,'lFist',1.5,at,foe.yaw);   // 格擋
+    if(['lFist','rFist'].some(n=>where(n).distanceTo(at)<.17))strike(me,'lFist',.4,at,foe.yaw);   // 格擋
     else{
       const part=['head','upper','lower'].find(n=>at.distanceTo(where(n))<me.parts[n].userData.radius+.11);
-      if(part){taken++;strike(me,part,2+Math.random(),at,foe.yaw)}
+      if(part){taken++;strike(me,part,.4+Math.random()*.5,at,foe.yaw)}
     }
   }
   if(t>1){atk=null;nextAtk=now+1200+Math.random()*1800}
 }
 
-function hit(i,dt,now){
-  const a=arm[i], g=me.parts[i?'rFist':'lFist'];
-  // 拳速只看手臂相對肩膀的移動，蹲下、彎腰、走位都不算
-  const rel=body.arms[i][0].clone().multiplyScalar(.3).addScaledVector(body.arms[i][1],.34);
-  const v=a.last?rel.clone().sub(a.last).divideScalar(dt):V();a.last=rel;
-  if(v.length()<1.4||a.hand<1||now<a.cool)return;
-  const at=me.root.localToWorld(V(0,.06,0).applyQuaternion(g.quaternion).add(g.position)), dir=v.clone().applyAxisAngle(Y,me.yaw);
+// 偵測到出拳、手臂有伸出去、而且碰到，才算命中；一拳只算一次
+function hit(i){
+  const a=arm[i];
+  if(a.t===null||a.hit||a.t<.06||a.t>.3)return;
+  const g=me.parts[i?'rFist':'lFist'];
+  if(g.position.distanceTo(me.parts[i?'rUpper':'lUpper'].position)<.38)return;
+  const at=me.root.localToWorld(V(0,.06,0).applyQuaternion(g.quaternion).add(g.position));
   for(const [name,q] of Object.entries(foe.parts)){
-    const c=q.children[0].getWorldPosition(V());
-    if(at.distanceTo(c)<q.userData.radius+.08&&dir.dot(c.sub(at))>0){
-      a.cool=now+400;hits++;
-      strike(foe,name,clamp(Math.max(a.t!==null?a.power:0,v.length()*.5),1,4),at,me.yaw);
+    if(at.distanceTo(q.children[0].getWorldPosition(V()))<q.userData.radius+.08){
+      a.hit=true;hits++;
+      strike(foe,name,clamp((a.power-minSpeed)/2.2,0,1),at,me.yaw);
       return;
     }
   }
@@ -332,6 +420,9 @@ function loop(t){
   requestAnimationFrame(loop);
   const dt=Math.min((t-last)/1000,.05)||.016;last=t;
   const now=performance.now();
+  if(lm2&&video2.srcObject&&video2.readyState>1&&video2.currentTime!==videoT2){
+    videoT2=video2.currentTime;const t2=performance.now();trackSide(lm2.detectForVideo(video2,t2),t2);
+  }
   if(lm&&video.currentTime!==videoT){
     videoT=video.currentTime;
     const res=lm.detectForVideo(video,now);
@@ -351,11 +442,11 @@ function loop(t){
     shown=react(me,body,dt);
     neck=pose(me,shown);pose(foe,react(foe,dummy,dt));
     scene.updateMatrixWorld();
-    if(lm&&!me.react){hit(0,dt,now);hit(1,dt,now)}else arm.forEach(a=>{a.last=null;a.t=null});
+    if(lm&&!me.react){hit(0);hit(1)}else arm.forEach(a=>a.t=null);
   }
   for(const q of [...Object.values(foe.parts),...Object.values(me.parts)])q.children[0].material.emissive.multiplyScalar(Math.exp(-8*dt));
   if(ring.visible){ring.scale.multiplyScalar(Math.exp(13*dt));ring.material.opacity-=dt*4;ring.lookAt(cam.position);ring.visible=ring.material.opacity>0}
-  flash*=Math.exp(-12*dt);$flash.style.opacity=flash;
+  flash*=Math.exp(-12*dt);$flash.style.opacity=flash;$pop.style.opacity*=Math.exp(-2.5*dt);
   zoom*=Math.exp(-9*dt);cam.fov=75-zoom;cam.updateProjectionMatrix();
   for(let i=sparks.length-1;i>=0;i--){
     const m=sparks[i],u=m.userData;u.t-=dt;u.v.y-=9*dt;
@@ -378,9 +469,12 @@ function loop(t){
   ${fpv?'第一人稱':'第三人稱'}（V 切換）
   C：3 秒後重新校正
   [ ]：出拳補償 ${Math.round(assist*100)}%
+  - =：出拳門檻 ${minSpeed.toFixed(1)} 公尺/秒
+  手速：左 ${arm[0].speed.toFixed(1)}，右 ${arm[1].speed.toFixed(1)}
   蹲下 ${Math.round(body.crouch*100)} 公分，彎腰 ${Math.round(body.bend*57.3)} 度
   ${body.legs?'有拍到腳：照你的蹲法':'沒拍到腳：拳擊手蹲法'}
   辨識耗時 ${ms.toFixed(0)} 毫秒
+  側鏡頭 ${side.on?'已合併':'未使用'}，延遲補償 ${Math.round(lag*1000)} 毫秒（, .）
   命中 ${hits} 次，被打中 ${taken} 次
   E：敵人出拳 ${enemyOn?'開':'關'}
   ${me.react?'被擊退中，暫時不能控制':''}`.trim():msg;
@@ -391,9 +485,11 @@ requestAnimationFrame(loop);
 addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(k==='v')fpv=!fpv;
+  if(k===','||k==='.')lag=clamp(lag+(k==='.'?.01:-.01),0,.15);
   if(k==='e'){enemyOn=!enemyOn;atk=null}
   if(k==='c'){note='看著螢幕站直，3 秒後校正';setTimeout(recalibrate,3000)}
   if(k==='['||k===']')assist=clamp(assist+(k===']'?.1:-.1),0,1);
+  if(k==='-'||k==='=')minSpeed=clamp(minSpeed+(k==='='?.1:-.1),.4,2.5);
 });
 
 go.onclick=async()=>{
@@ -401,12 +497,13 @@ go.onclick=async()=>{
   ac=new AudioContext();out=ac.createDynamicsCompressor();out.connect(ac.destination);
   try{
     msg='開啟相機中…';
-    video.srcObject=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60}}});
-    await video.play();
+    await openCam(video);
     msg='下載辨識模型中…';
     const {PoseLandmarker,FilesetResolver}=await import(MP+'/vision_bundle.mjs');
     const files=await FilesetResolver.forVisionTasks(MP+'/wasm');
-    lm=await PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:MODEL,delegate:'GPU'},runningMode:'VIDEO',numPoses:1});
+    const make=()=>PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:MODEL,delegate:'GPU'},runningMode:'VIDEO',numPoses:1});
+    lm=await make();lm2=await make();
+    await listCams();
     note='退到至少拍得到髖部、看著螢幕站直，5 秒後自動校正';
     setTimeout(recalibrate,5000);
   }catch(e){msg='啟動失敗：'+e.message+'\n請確認已允許相機、網路可連線，再重新整理頁面。'}
